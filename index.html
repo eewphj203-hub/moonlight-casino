@@ -420,9 +420,9 @@ const grace=p=>{const q=MP.net?.peers().find(x=>x.peer==p);return q&&!q.presence
 const seat=()=>MP.st?.s.find(s=>s.p==MP.me),foe2=()=>MP.st?.s.find(s=>s.p!=MP.me);
 function pub(){if(!MP.net)return;const t={v:1,code:MP.code,nick:MP.nick,chips:bal};if(MP.bet)t.bet=MP.bet;if(MP.mv)t.mv=MP.mv;if(MP.host){t.host=1;t.st=HO.view}MP.net.presence({t}).catch(()=>{})}
 /* ---------- 기기끼리 잇기 ----------
-   길이 두 개예요. 첫째는 두 기기를 직접 잇는 길(PeerJS), 둘째는 누구나 쓰는 무료 중계 서버를 거치는 길(MQTT).
+   길이 세 개예요. 첫째는 두 기기를 직접 잇는 길(PeerJS), 둘째와 셋째는 누구나 쓰는 무료 중계 서버를 거치는 길(MQTT, Nostr).
    와이파이나 데이터에 따라 직접 잇는 길이 막히면 저절로 중계로 가요. 오가는 것은 별명, 칩 수, 카드뿐이에요. */
-const PRE='dalbit-casino-room-',LIB=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],RELAY=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const PRE='dalbit-casino-room-',LIB=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],RELAY=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const loadPeer=async()=>{for(const u of LIB){if(window.Peer)return true;await new Promise(r=>{const s=document.createElement('script');s.src=u;s.onload=s.onerror=r;setTimeout(r,8000);document.head.append(s)})}return!!window.Peer};
 /* 중계 서버 하나와 이야기하는 아주 작은 MQTT 3.1.1 */
 function relay(url,topic,got,ready){const te=new TextEncoder(),td=new TextDecoder(),str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};let ws=null,live=false,dead=false,buf=new Uint8Array(0),again=0;
@@ -432,20 +432,41 @@ function relay(url,topic,got,ready){const te=new TextEncoder(),td=new TextDecode
  const open=()=>{if(dead)return;buf=new Uint8Array(0);try{ws=new WebSocket(url,'mqtt')}catch{return}ws.binaryType='arraybuffer';const w=ws;ws.onopen=()=>put(0x10,[...str('MQTT'),4,2,0,30,...str('dalbit'+rand(4294967296).toString(36)+rand(4294967296).toString(36))]);ws.onmessage=e=>{if(w!=ws||typeof e.data=='string')return;const a=new Uint8Array(e.data),n=new Uint8Array(buf.length+a.length);n.set(buf);n.set(a,buf.length);buf=n;read()};ws.onclose=()=>{if(w!=ws)return;live=false;if(!dead)setTimeout(open,min(15000,1500*++again))}};
  const iv=setInterval(()=>live&&put(0xc0,[]),12000);open();
  return{up:()=>live,send:s=>live&&put(0x30,[...str(topic),...te.encode(s)]),shut(){dead=true;clearInterval(iv);live=false;try{ws?.close()}catch{}}}}
-const relayOk=()=>new Promise(ok=>{const rs=[],end=v=>{rs.forEach(r=>r.shut());ok(v)};for(const u of RELAY)rs.push(relay(u,'dalbit-casino/v2/hello',()=>{},()=>end(true)));setTimeout(()=>end(false),7000)});
+const relayOk=()=>new Promise(ok=>{const rs=[],end=v=>{rs.forEach(r=>r.shut());ok(v)};for(const u of RELAY)rs.push(relay(u,'dalbit-casino/v2/hello',()=>{},()=>end(true)));rs.push(nostr('dalbit-casino/v2/hello',()=>{},()=>end(true)));setTimeout(()=>end(false),7000)});
+/* 셋째 길: 누구나 쓰는 Nostr 중계. 웹과 같은 443번 문으로만 다녀서 막히는 일이 적어요.
+   여기서는 소식마다 서명이 있어야 해서, 한 번 쓰고 버리는 열쇠로 BIP340 서명을 해요. */
+const NOSTR=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net','wss://offchain.pub'];
+const EC=(()=>{const P=2n**256n-2n**32n-977n,N=0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n,Gx=0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n,Gy=0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n;const m=(a,n=P)=>{const r=a%n;return r<0n?r+n:r};
+ const inv=(a,n=P)=>{let[x,y,u,v]=[m(a,n),n,1n,0n];while(x>1n){const q=y/x;[x,y]=[y-q*x,x];[u,v]=[v-q*u,u];if(x==0n)break}return m(x==1n?u:v,n)};
+ const dbl=([X,Y,Z])=>{if(!Z)return[0n,1n,0n];const S=m(4n*X*Y*Y),M=m(3n*X*X),x=m(M*M-2n*S);return[x,m(M*(S-x)-8n*Y*Y*Y*Y),m(2n*Y*Z)]};
+ const add=(p,q)=>{if(!p[2])return q;if(!q[2])return p;const a=m(p[2]*p[2]),b=m(q[2]*q[2]),u=m(p[0]*b),v=m(q[0]*a),s=m(p[1]*b*q[2]),t=m(q[1]*a*p[2]);if(u==v)return s==t?dbl(p):[0n,1n,0n];const h=m(v-u),r=m(t-s),h2=m(h*h),h3=m(h2*h),w=m(u*h2),x=m(r*r-h3-2n*w);return[x,m(r*(w-x)-s*h3),m(h*p[2]*q[2])]};
+ const T=[];const mul=k=>{if(!T.length){let g=[Gx,Gy,1n];for(let i=0;i<256;i++){T.push(g);g=dbl(g)}}let r=[0n,1n,0n];for(let i=0;k;i++,k>>=1n)if(k&1n)r=add(r,T[i]);const z=inv(r[2]),z2=m(z*z);return[m(r[0]*z2),m(r[1]*z2*z)]};
+ const hex=n=>n.toString(16).padStart(64,'0'),by=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),hx=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');const sha=async b=>new Uint8Array(await crypto.subtle.digest('SHA-256',b)),te=new TextEncoder();const cat=(...a)=>by(a.join(''));const tag=async(t,h)=>{const q=hx(await sha(te.encode(t)));return hx(await sha(by(q+q+h)))};
+ const key=(d=BigInt('0x'+hx(crypto.getRandomValues(new Uint8Array(32))))%(N-1n)+1n)=>{const[x,y]=mul(d);return{d:y&1n?N-d:d,x:hex(x)}};
+ const sign=async(id,k,aux=hx(crypto.getRandomValues(new Uint8Array(32))))=>{const t=hex(k.d^BigInt('0x'+await tag('BIP0340/aux',aux)));const k0=BigInt('0x'+await tag('BIP0340/nonce',t+k.x+id))%N;const[rx,ry]=mul(k0),kk=ry&1n?N-k0:k0,e=BigInt('0x'+await tag('BIP0340/challenge',hex(rx)+k.x+id))%N;return hex(rx)+hex(m(kk+e*k.d,N))};
+ return{key,sign,hash:async s=>hx(await sha(te.encode(s)))}})();
+const KIND=21337;let evKey=null;
+/* 같은 소식은 서명을 한 번만 하고 네 곳에 같이 보내요 */
+async function signed(topic,content){evKey=evKey||EC.key();const e={pubkey:evKey.x,created_at:Math.floor(Date.now()/1000),kind:KIND,tags:[['x',topic]],content};e.id=await EC.hash(JSON.stringify([0,e.pubkey,e.created_at,e.kind,e.tags,e.content]));e.sig=await EC.sign(e.id,evKey);return JSON.stringify(['EVENT',e])}
+function nostr(topic,got,ready){let dead=false,no=0,tail=Promise.resolve();const seen=new Set(),ws=new Map();
+ const open=(u,again)=>{if(dead)return;let w;try{w=new WebSocket(u)}catch{return}w.onopen=()=>{w.send(JSON.stringify(['REQ','r',{kinds:[KIND],'#x':[topic]}]))};w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m[0]=='EOSE'){if(!w.live){w.live=true;again=0;ready()}}else if(m[0]=='EVENT'&&typeof m[2]?.content=='string'&&!seen.has(m[2].id)){seen.add(m[2].id);if(seen.size>400)seen.delete(seen.values().next().value);got(m[2].content)}};w.onclose=()=>{w.live=false;if(!dead)setTimeout(()=>open(u,again+1),Math.min(20000,2000*(again+1)))};ws.set(u,w)};
+ NOSTR.forEach(u=>open(u,0));const live=()=>[...ws.values()].filter(w=>w.live&&w.readyState==1);
+ return{slow:true,up:()=>live().length>0,send(s){const n=++no;tail=tail.then(async()=>{/* 밀린 소식은 건너뛰고 가장 새것만 */if(n<no||!live().length)return;const t=await signed(topic,s);for(const w of live())try{w.send(t)}catch{}}).catch(()=>{});return tail},shut(){dead=true;tail.then(()=>{for(const w of ws.values())try{w.close()}catch{}})}}}
 function makeNet(){const newId=()=>'p'+rand(4294967296).toString(36)+rand(4294967296).toString(36);let id=newId();const mine={peer:id,sameTab:true,isMe:true,kind:'viewer',presence:{}},far=new Map(),links=new Set(),fs=[],cs=[];let peer=null,snap=[mine],rel=[],no=0;
  const fire=()=>{snap=[mine,...far.values()];for(const f of fs)f()},pack=()=>JSON.stringify({id,n:no,p:mine.presence}),send=l=>{if(l.open)try{l.send(pack())}catch{}};
  /* 직접 이은 길이 모두에게 잘 통하면 중계 서버로는 보내지 않아요 */
  const direct=()=>far.size>0&&[...far.keys()].every(k=>[...links].some(l=>l.open&&l.who==k&&Date.now()-l.at<4000));
- const all=()=>{links.forEach(send);if(!direct())for(const r of rel)r.send(pack())};
+ /* 셋째 길(Nostr)은 둘째 길이 통하면 쉬고, 가만히 있을 때는 드문드문 보내요 */
+ let beat=0;const quick=()=>far.size>0&&[...far.values()].every(o=>Date.now()-(o.fast||0)<4000);
+ const all=tick=>{links.forEach(send);if(direct())return;const q=quick();for(const r of rel)if(!r.slow||(!q&&!(tick&&beat%2)))r.send(pack())};
  /* 두 길로 같은 소식이 올 수 있어서, 번호가 더 옛것이면 버려요 */
- const got=(d,l)=>{let m;if(typeof d!='string'||d.length>6000)return;try{m=JSON.parse(d)}catch{return}if(typeof m?.id!='string'||m.id.length>40||m.id==id)return;if(m.bye===1){const o=far.get(m.id);if(o){far.set(m.id,{...o,presence:{},n:Infinity});fire()}return}if(!Number.isInteger(m.n)||!m.p||typeof m.p!='object')return;if(l){l.who=m.id;l.at=Date.now()}const o=far.get(m.id);if(o){if(m.n<o.n)return;o.seen=Date.now();if(m.n==o.n)return}else if(far.size>7)return;far.set(m.id,{peer:m.id,sameTab:false,isMe:false,kind:'viewer',presence:m.p,n:m.n,seen:Date.now()});fire();if(!o)all()};
+ const got=(d,l,fast)=>{let m;if(typeof d!='string'||d.length>6000)return;try{m=JSON.parse(d)}catch{return}if(typeof m?.id!='string'||m.id.length>40||m.id==id)return;if(m.bye===1){const o=far.get(m.id);if(o){far.set(m.id,{...o,presence:{},n:Infinity});fire()}return}if(!Number.isInteger(m.n)||!m.p||typeof m.p!='object')return;if(l){l.who=m.id;l.at=Date.now()}const o=far.get(m.id);if(o){if(fast)o.fast=Date.now();if(m.n<o.n)return;o.seen=Date.now();if(m.n==o.n)return}else if(far.size>7)return;far.set(m.id,{peer:m.id,sameTab:false,isMe:false,kind:'viewer',presence:m.p,n:m.n,seen:Date.now(),fast:fast?Date.now():o?.fast});fire();if(!o)all()};
  const wire=l=>{links.add(l);l.on('open',()=>send(l));l.on('data',d=>got(d,l));const bye=()=>{links.delete(l);if(l.who&&!rel.some(r=>r.up())&&![...links].some(x=>x.who==l.who)&&far.delete(l.who))fire()};l.on('close',bye);l.on('error',bye)};
- setInterval(()=>{if(!peer&&!rel.length)return;all();const n=Date.now();let c=false;for(const[k,p]of far)if(n-p.seen>9000){far.delete(k);c=true}if(c)fire();if(peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch{}},1500);
+ setInterval(()=>{if(!peer&&!rel.length)return;beat++;all(true);const n=Date.now();let c=false;for(const[k,p]of far)if(n-p.seen>10000){far.delete(k);c=true}if(c)fire();if(peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch{}},1500);
  const bye=()=>{const m=JSON.stringify({id,bye:1});for(const l of links)if(l.open)try{l.send(m)}catch{}for(const r of rel)r.send(m)};addEventListener('pagehide',bye);addEventListener('pageshow',e=>e.persisted&&location.reload());
  const shut=()=>{bye();for(const l of links)try{l.close()}catch{}links.clear();far.clear();for(const r of rel)r.shut();rel=[];try{peer?.destroy()}catch{}peer=null;fire()};
  const until=(f,ms)=>new Promise(ok=>{const t=Date.now(),iv=setInterval(()=>{const v=f();if(v||Date.now()-t>ms){clearInterval(iv);ok(v)}},60)}),up=()=>rel.some(r=>r.up());
- const relays=c=>{rel=RELAY.map(u=>relay(u,'dalbit-casino/v2/'+c,d=>got(d,null),all))};
+ const relays=c=>{const tp='dalbit-casino/v2/'+c,rdy=()=>all();rel=[...RELAY.map(u=>relay(u,tp,d=>got(d,null,true),rdy)),nostr(tp,d=>got(d,null),rdy)]};
  const boot=(pid,to)=>{const o={r:window.Peer?'':'fail',miss:false};if(o.r)return o;let p;try{p=peer=new Peer(pid,{debug:0})}catch{o.r='fail';return o}p.on('open',()=>{if(!o.r&&to)wire(p.connect(to,{reliable:true}));o.r='ok'});p.on('connection',wire);p.on('error',e=>{if(e.type=='peer-unavailable')o.miss=true;else if(!o.r)o.r=e.type=='unavailable-id'?'taken':'fail'});return o};
  /* 방에 들어갈 때마다 새 번호표를 받아요 */
  const reset=()=>{shut();mine.peer=id=newId()};
@@ -453,7 +474,7 @@ function makeNet(){const newId=()=>'p'+rand(4294967296).toString(36)+rand(429496
   /* 방 열기: 두 길 가운데 하나라도 열리면 돼요 */
   host:async c=>{reset();relays(c);const b=boot(PRE+c);await until(()=>b.r,6000);if(b.r=='taken')return'taken';if(b.r=='ok'){await until(up,2500);return'ok'}if(!await until(up,8000))return'fail';await until(()=>far.size,2000);return folks(c).some(p=>p.presence.t.host)?'taken':'ok'},
   /* 'ok' 만남, 'none' 그런 방 없음, 'fail' 연결 안 됨 */
-  seek:async c=>{reset();relays(c);const b=boot(undefined,PRE+c),t0=Date.now();let since=0;const r=await until(()=>{if(folks(c).some(p=>p.presence.t.host))return'ok';if(up())since=since||Date.now();const heard=since&&Date.now()-since>3500;if(b.miss&&(heard||Date.now()-t0>7000))return'none';if(b.r=='fail'&&heard&&Date.now()-since>5000)return'none'},16000);if(r!='ok')shut();return r||'fail'}}}
+  seek:async c=>{reset();relays(c);const b=boot(undefined,PRE+c),t0=Date.now();let since=0;const r=await until(()=>{if(folks(c).some(p=>p.presence.t.host))return'ok';if(up())since=since||Date.now();const heard=since&&Date.now()-since>4500;if(b.miss&&(heard||Date.now()-t0>8000))return'none';if(b.r=='fail'&&heard&&Date.now()-since>5000)return'none'},16000);if(r!='ok')shut();return r||'fail'}}}
 async function netInit(){MP.state='wait';lobby();if(!await loadPeer()&&!await relayOk()){MP.state='none';lobby();return}const c=MP.net=makeNet();c.onConnection(()=>{MP.state='ok';lobby()});c.onPeers(mpSync)}
 const HERE=()=>location.href.split('#')[0];
 /* 친구가 찍거나 눌러서 바로 들어오는 주소: 이 주소 뒤에 #r-1234 */
