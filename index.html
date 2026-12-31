@@ -419,22 +419,42 @@ const folks=code=>MP.net?MP.net.peers().filter(p=>p.presence?.t&&p.presence.t.co
 const grace=p=>{const q=MP.net?.peers().find(x=>x.peer==p);return q&&!q.presence?.t?1500:8000};
 const seat=()=>MP.st?.s.find(s=>s.p==MP.me),foe2=()=>MP.st?.s.find(s=>s.p!=MP.me);
 function pub(){if(!MP.net)return;const t={v:1,code:MP.code,nick:MP.nick,chips:bal};if(MP.bet)t.bet=MP.bet;if(MP.mv)t.mv=MP.mv;if(MP.host){t.host=1;t.st=HO.view}MP.net.presence({t}).catch(()=>{})}
-/* ---------- 기기끼리 바로 잇기 (PeerJS) ----------
-   방 코드로 서로를 찾은 다음, 두 기기가 직접 소식을 주고받아요. 로그인도 따로 빌린 서버도 필요 없어요. */
-const PRE='dalbit-casino-room-',LIB=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
-const loadPeer=async()=>{for(const u of LIB){if(window.Peer)return true;await new Promise(r=>{const s=document.createElement('script');s.src=u;s.onload=s.onerror=r;document.head.append(s)})}return!!window.Peer};
-function makeNet(){const id='p'+rand(4294967296).toString(36)+rand(4294967296).toString(36),mine={peer:id,sameTab:true,isMe:true,kind:'viewer',presence:{}},far=new Map(),links=new Set(),fs=[],cs=[];let peer=null,snap=[mine];
- const fire=()=>{snap=[mine,...far.values()];for(const f of fs)f()},pack=()=>JSON.stringify({id,p:mine.presence}),send=l=>{if(l.open)try{l.send(pack())}catch{}},all=()=>links.forEach(send);
- const wire=l=>{links.add(l);l.on('open',()=>send(l));l.on('data',d=>{let m;try{m=JSON.parse(d)}catch{return}if(typeof d!='string'||d.length>6000||typeof m?.id!='string'||m.id==id||!m.p||typeof m.p!='object')return;l.who=m.id;const o=far.get(m.id),s=JSON.stringify(m.p);if(o&&o.raw==s){o.seen=Date.now();return}far.set(m.id,{peer:m.id,sameTab:false,isMe:false,kind:'viewer',presence:m.p,raw:s,seen:Date.now()});fire()});const bye=()=>{links.delete(l);if(l.who&&![...links].some(x=>x.who==l.who)&&far.delete(l.who))fire()};l.on('close',bye);l.on('error',bye)};
- setInterval(()=>{all();const n=Date.now();let c=false;for(const[k,p]of far)if(n-p.seen>9000){far.delete(k);c=true}if(c)fire();if(peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch{}},1500);
- const shut=()=>{for(const l of links)try{l.close()}catch{}links.clear();far.clear();try{peer?.destroy()}catch{}peer=null;fire()};
- const boot=pid=>new Promise(ok=>{shut();const p=peer=new Peer(pid,{debug:0});let done=false;const end=r=>{if(!done){done=true;ok(r)}};p.on('open',()=>end('ok'));p.on('connection',wire);p.on('error',e=>{if(e.type=='peer-unavailable')net.miss?.();else end(e.type=='unavailable-id'?'taken':'fail')});setTimeout(()=>end('fail'),12000)});
- const net={peers:()=>snap,presence:async p=>{const n={...mine.presence,...JSON.parse(JSON.stringify(p))};for(const k in n)if(n[k]===null)delete n[k];mine.presence=n;all();fire()},onPeers:f=>{fs.push(f);f()},onConnection:f=>{cs.push(f);f(true)},
-  host:c=>boot(PRE+c),shut,
+/* ---------- 기기끼리 잇기 ----------
+   길이 두 개예요. 첫째는 두 기기를 직접 잇는 길(PeerJS), 둘째는 누구나 쓰는 무료 중계 서버를 거치는 길(MQTT).
+   와이파이나 데이터에 따라 직접 잇는 길이 막히면 저절로 중계로 가요. 오가는 것은 별명, 칩 수, 카드뿐이에요. */
+const PRE='dalbit-casino-room-',LIB=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],RELAY=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const loadPeer=async()=>{for(const u of LIB){if(window.Peer)return true;await new Promise(r=>{const s=document.createElement('script');s.src=u;s.onload=s.onerror=r;setTimeout(r,8000);document.head.append(s)})}return!!window.Peer};
+/* 중계 서버 하나와 이야기하는 아주 작은 MQTT 3.1.1 */
+function relay(url,topic,got,ready){const te=new TextEncoder(),td=new TextDecoder(),str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};let ws=null,live=false,dead=false,buf=new Uint8Array(0),again=0;
+ const put=(h,b)=>{const n=[];let l=b.length;do{let d=l%128;l=l>>7;if(l)d|=128;n.push(d)}while(l);try{ws.send(new Uint8Array([h,...n,...b]))}catch{}};
+ const read=()=>{for(;;){let i=1,l=0,k=0,d;do{if(i>=buf.length)return;d=buf[i++];l+=(d&127)<<k;k+=7}while(d&128&&k<28);if(l>2e5)return ws.close();if(buf.length<i+l)return;const h=buf[0]>>4,b=buf.slice(i,i+l),q=buf[0]>>1&3;buf=buf.slice(i+l);
+  if(h==2){if(b[1])return ws.close();put(0x82,[0,1,...str(topic),0])}else if(h==9){if(b[2]==128)return ws.close();live=true;ready()}else if(h==3){const n=b[0]<<8|b[1];got(td.decode(b.slice(2+n+(q?2:0))))}}};
+ const open=()=>{if(dead)return;buf=new Uint8Array(0);try{ws=new WebSocket(url,'mqtt')}catch{return}ws.binaryType='arraybuffer';const w=ws;ws.onopen=()=>put(0x10,[...str('MQTT'),4,2,0,30,...str('dalbit'+rand(4294967296).toString(36)+rand(4294967296).toString(36))]);ws.onmessage=e=>{if(w!=ws||typeof e.data=='string')return;const a=new Uint8Array(e.data),n=new Uint8Array(buf.length+a.length);n.set(buf);n.set(a,buf.length);buf=n;read()};ws.onclose=()=>{if(w!=ws)return;live=false;if(!dead)setTimeout(open,min(15000,1500*++again))}};
+ const iv=setInterval(()=>live&&put(0xc0,[]),12000);open();
+ return{up:()=>live,send:s=>live&&put(0x30,[...str(topic),...te.encode(s)]),shut(){dead=true;clearInterval(iv);live=false;try{ws?.close()}catch{}}}}
+const relayOk=()=>new Promise(ok=>{const rs=[],end=v=>{rs.forEach(r=>r.shut());ok(v)};for(const u of RELAY)rs.push(relay(u,'dalbit-casino/v2/hello',()=>{},()=>end(true)));setTimeout(()=>end(false),7000)});
+function makeNet(){const newId=()=>'p'+rand(4294967296).toString(36)+rand(4294967296).toString(36);let id=newId();const mine={peer:id,sameTab:true,isMe:true,kind:'viewer',presence:{}},far=new Map(),links=new Set(),fs=[],cs=[];let peer=null,snap=[mine],rel=[],no=0;
+ const fire=()=>{snap=[mine,...far.values()];for(const f of fs)f()},pack=()=>JSON.stringify({id,n:no,p:mine.presence}),send=l=>{if(l.open)try{l.send(pack())}catch{}};
+ /* 직접 이은 길이 모두에게 잘 통하면 중계 서버로는 보내지 않아요 */
+ const direct=()=>far.size>0&&[...far.keys()].every(k=>[...links].some(l=>l.open&&l.who==k&&Date.now()-l.at<4000));
+ const all=()=>{links.forEach(send);if(!direct())for(const r of rel)r.send(pack())};
+ /* 두 길로 같은 소식이 올 수 있어서, 번호가 더 옛것이면 버려요 */
+ const got=(d,l)=>{let m;if(typeof d!='string'||d.length>6000)return;try{m=JSON.parse(d)}catch{return}if(typeof m?.id!='string'||m.id.length>40||m.id==id)return;if(m.bye===1){const o=far.get(m.id);if(o){far.set(m.id,{...o,presence:{},n:Infinity});fire()}return}if(!Number.isInteger(m.n)||!m.p||typeof m.p!='object')return;if(l){l.who=m.id;l.at=Date.now()}const o=far.get(m.id);if(o){if(m.n<o.n)return;o.seen=Date.now();if(m.n==o.n)return}else if(far.size>7)return;far.set(m.id,{peer:m.id,sameTab:false,isMe:false,kind:'viewer',presence:m.p,n:m.n,seen:Date.now()});fire();if(!o)all()};
+ const wire=l=>{links.add(l);l.on('open',()=>send(l));l.on('data',d=>got(d,l));const bye=()=>{links.delete(l);if(l.who&&!rel.some(r=>r.up())&&![...links].some(x=>x.who==l.who)&&far.delete(l.who))fire()};l.on('close',bye);l.on('error',bye)};
+ setInterval(()=>{if(!peer&&!rel.length)return;all();const n=Date.now();let c=false;for(const[k,p]of far)if(n-p.seen>9000){far.delete(k);c=true}if(c)fire();if(peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch{}},1500);
+ const bye=()=>{const m=JSON.stringify({id,bye:1});for(const l of links)if(l.open)try{l.send(m)}catch{}for(const r of rel)r.send(m)};addEventListener('pagehide',bye);addEventListener('pageshow',e=>e.persisted&&location.reload());
+ const shut=()=>{bye();for(const l of links)try{l.close()}catch{}links.clear();far.clear();for(const r of rel)r.shut();rel=[];try{peer?.destroy()}catch{}peer=null;fire()};
+ const until=(f,ms)=>new Promise(ok=>{const t=Date.now(),iv=setInterval(()=>{const v=f();if(v||Date.now()-t>ms){clearInterval(iv);ok(v)}},60)}),up=()=>rel.some(r=>r.up());
+ const relays=c=>{rel=RELAY.map(u=>relay(u,'dalbit-casino/v2/'+c,d=>got(d,null),all))};
+ const boot=(pid,to)=>{const o={r:window.Peer?'':'fail',miss:false};if(o.r)return o;let p;try{p=peer=new Peer(pid,{debug:0})}catch{o.r='fail';return o}p.on('open',()=>{if(!o.r&&to)wire(p.connect(to,{reliable:true}));o.r='ok'});p.on('connection',wire);p.on('error',e=>{if(e.type=='peer-unavailable')o.miss=true;else if(!o.r)o.r=e.type=='unavailable-id'?'taken':'fail'});return o};
+ /* 방에 들어갈 때마다 새 번호표를 받아요 */
+ const reset=()=>{shut();mine.peer=id=newId()};
+ return{peers:()=>snap,presence:async p=>{const n={...mine.presence,...JSON.parse(JSON.stringify(p))};for(const k in n)if(n[k]===null)delete n[k];mine.presence=n;no++;all();setTimeout(fire)},onPeers:f=>{fs.push(f);f()},onConnection:f=>{cs.push(f);f(true)},shut,
+  /* 방 열기: 두 길 가운데 하나라도 열리면 돼요 */
+  host:async c=>{reset();relays(c);const b=boot(PRE+c);await until(()=>b.r,6000);if(b.r=='taken')return'taken';if(b.r=='ok'){await until(up,2500);return'ok'}if(!await until(up,8000))return'fail';await until(()=>far.size,2000);return folks(c).some(p=>p.presence.t.host)?'taken':'ok'},
   /* 'ok' 만남, 'none' 그런 방 없음, 'fail' 연결 안 됨 */
-  seek:async c=>{const r=await boot(undefined);if(r!='ok')return'fail';return new Promise(ok=>{let d=false;const end=x=>{if(!d){d=true;net.miss=null;clearInterval(iv);if(x!='ok')shut();ok(x)}};net.miss=()=>end('none');wire(peer.connect(PRE+c,{reliable:true}));const iv=setInterval(()=>{if(folks(c).some(p=>p.presence.t.host))end('ok')},100);setTimeout(()=>end('fail'),15000)})}};
- return net}
-async function netInit(){MP.state='wait';lobby();if(!await loadPeer()){MP.state='none';lobby();return}const c=MP.net=makeNet();c.onConnection(()=>{MP.state='ok';lobby()});c.onPeers(mpSync)}
+  seek:async c=>{reset();relays(c);const b=boot(undefined,PRE+c),t0=Date.now();let since=0;const r=await until(()=>{if(folks(c).some(p=>p.presence.t.host))return'ok';if(up())since=since||Date.now();const heard=since&&Date.now()-since>3500;if(b.miss&&(heard||Date.now()-t0>7000))return'none';if(b.r=='fail'&&heard&&Date.now()-since>5000)return'none'},16000);if(r!='ok')shut();return r||'fail'}}}
+async function netInit(){MP.state='wait';lobby();if(!await loadPeer()&&!await relayOk()){MP.state='none';lobby();return}const c=MP.net=makeNet();c.onConnection(()=>{MP.state='ok';lobby()});c.onPeers(mpSync)}
 const HERE=()=>location.href.split('#')[0];
 /* 친구가 찍거나 눌러서 바로 들어오는 주소: 이 주소 뒤에 #r-1234 */
 function fromLink(){const m=/^#r-(\d{4})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',HERE());enter('mp');MP.typed=m[1];lobby();const go=()=>MP.state=='ok'?joinRoom():MP.state=='wait'&&setTimeout(go,200);go()}
@@ -449,7 +469,7 @@ function lobby(s){if(G.s!='mp')return;const ok=MP.state=='ok';$('kcard').classLi
 function sit(code,host){Object.assign(MP,{code,host,pick:0,bet:null,mv:null,st:null,rk:'',done:'',lost:0,w:0,l:0,typed:'',finding:false,me:myPeer(),hp:null});MP.cards.clear();enter('mt');pub();mpSync()}
 async function makeRoom(){if(MP.finding)return;MP.finding=true;lobby('방을 만들고 있어요…');let c,r;for(let i=0;i<6;i++){c=String(1000+rand(9000));r=await MP.net.host(c);if(r!='taken')break}MP.finding=false;if(G.s!='mp')return MP.net.shut();if(r!='ok')return lobby('방을 못 만들었어요. 인터넷을 확인해요');
  HO={g:c+'-'+rand(1e9),r:1,ph:'bet',seats:[],stake:0,end:0,next:0,plan:[],view:null};HO.view=viewOf(Date.now());sit(c,true);HO.iv=setInterval(hostTick,100);hostTick();invite()}
-async function joinRoom(){if(MP.finding)return;const c=MP.typed;MP.finding=true;lobby('방을 찾고 있어요…');const r=await MP.net.seek(c);MP.finding=false;if(G.s!='mp')return MP.net.shut();const bad=m=>{MP.typed='';SFX.lose();MP.net.shut();lobby(m)};if(r=='none')return bad('그 코드의 방이 없어요. 다시 확인해요');if(r!='ok')return bad('연결이 안 돼요. 같은 와이파이로 해 봐요');
+async function joinRoom(){if(MP.finding)return;const c=MP.typed;MP.finding=true;lobby('방을 찾고 있어요…');const r=await MP.net.seek(c);MP.finding=false;if(G.s!='mp')return MP.net.shut();const bad=m=>{MP.typed='';SFX.lose();MP.net.shut();lobby(m)};if(r=='none')return bad('그 코드의 방이 없어요. 다시 확인해요');if(r!='ok')return bad('연결이 안 돼요. 인터넷을 확인하고 다시 해요');
  if(folks(c).find(p=>p.presence.t.host).presence.t.st?.s?.length>1)return bad('그 방은 벌써 두 명이 놀고 있어요');sit(c,false)}
 function leaveRoom(){if(HO){clearInterval(HO.iv);HO=null}MP.net?.presence({t:null}).catch(()=>{});{const n=MP.net;setTimeout(()=>{if(!MP.code&&!MP.finding)n?.shut()},400)}MP.code='';MP.st=null;MP.host=false;MP.cards.clear()}
 function closeRoom(s){leaveRoom();enter('mp');lobby(s)}
