@@ -551,7 +551,7 @@ const inv=n=>`친구가 카메라로 이 QR을 찍으면 바로 들어와요.
 또는 친구 대결에서 코드를 넣어요.
 
 지금 ${n}명 · 최대 ${MAX}명`;
-const SPOT={2:[640,1110],3:[560,900,1240]};
+const SPOT={2:[590,1010],3:[460,800,1140]};
 function name4(t,x,y,on){const w=322;put(SP.tag,x,y,0,w/150,.92);word(t,x,y+3,min(35,Math.floor(292/(.6*t.length))),on?'#b53048':INK,0)}
 function mpGo(){const st=MP.st;if(!st||st.ph!='bet'||!MP.pick||MP.bet)return;MP.bet={g:st.g,r:st.r,v:MP.pick};SFX.chip();MP.dirty=true;pub();mpSync()}
 const myTurn=()=>{const q=seat();return!!q&&MP.st.ph=='play'&&!q.f&&(MP.mv?.l.length||0)==q.k};
@@ -561,7 +561,7 @@ function syncMT(){const st=MP.st,q=seat(),bet=st?.ph=='bet'&&!!q&&!!foe2(),t=MP.
  $('turn').hidden=!mine;$('dbl').hidden=true;$('go').hidden=$('clear').hidden=mine;label('go',broke?'칩 받기':MP.bet?'기다려요':'준비!');label('clear','지우기');$('go').disabled=!broke&&(!bet||!!MP.bet||!MP.pick);$('clear').disabled=st?.ph!='bet'||!t;$('home').disabled=!!MP.bet&&!!st&&st.ph!='bet';
  $('hit').disabled=$('stand').disabled=!myTurn();
  for(let i=0;i<8;i++){const c=$('c'+i);c.disabled=!bet||!!MP.bet||bal-(i<4?t:0)<amt(i);c.hidden=mine||!sh.includes(i);c.style.left=50+sh.indexOf(i)*134+'px';c.classList.remove('on')}}
-function drawMT(t,s,rays){const st=MP.st,q=seat(),V=G.win;put(SP.cat[G.mood],800,196+sin(t*1.6)*3*s,0,.94);put(SP.table,0,138);rays(1);put(SP.back,1480,236,.08,.9);put(SP.back,1474,230,.05,.9);tag('방 코드 '+MP.code,226,236,308);
+function drawMT(t,s,rays){const st=MP.st,q=seat(),V=G.win;put(SP.cat[G.mood],800,196+sin(t*1.6)*3*s,0,.94);put(SP.table,0,138);rays(1);put(SP.back,1480,236,.08,.9);put(SP.back,1474,230,.05,.9);tag('방 코드 '+MP.code,170,392,270);
  for(const[k,a]of MP.cards)if(k!='me')for(const c of a)cardAt(c);(MP.cards.get('me')||[]).forEach((c,i)=>{const h=V&&V.t<2?max(0,sin(V.t*7-i*.7))*24*s:0;cardAt(h?{...c,y:c.y-h}:c)});if(!st)return;
  const F=foes(),sp=SPOT[F.length],B=MP.cards.get('me')||[],yo=B.filter(c=>c.f>.5);if(yo.length)tag('나 '+score(yo).s,(B[0].tx||800)-160,607,160);
  F.forEach((o,i)=>{const A=MP.cards.get(o.p)||[],all=A.length&&A.every(c=>c.f>.5&&c.up),end=st.ph=='end'&&o.w!=null,chips=`${o.n} · 칩 ${fmt(o.c)}개`;
