@@ -610,7 +610,7 @@ function drawIP(t,s,rays){const st=MP.st,q=seat(),V=G.win,F=foes(),sp=HEADS[F.le
   bet4(o.n+(on&&!got&&o.q>o.c?' · 사채 씀':''),!on?`칩 ${fmt(o.c)}개`:got?`${o.w>0?'+':o.w<0?'−':''}${fmt(abs(o.w))}개`:`${o.d?'그만둠 · ':''}${fmt(o.q)}개 걸었어요`,x,430,on&&!o.d&&(!got||o.w>0));
   if(st.ph=='play'&&!o.d&&o.l&&!me){const r=o.l=='r',z=r?`+${fmt(st.b)}개!`:'따라감',w=min(186,70+z.length*22);put(SP.tag,x+138,262,0,w/150,1);word(z,x+138,265,min(40,Math.floor((w-26)/(.5*z.length))),INK,0)}});
  const m=(MP.cards.get('me')||[])[0];if(m){const h=V&&V.t<2?max(0,sin(V.t*7))*24*s:0;cardAt({...m,y:m.y-h});if(m.f<.5&&abs(m.tx-m.x)<60)word('?',m.x,m.y+4,96,'#fffaf0',0)}
- const v=MP.bet?myStake():MP.pick,pot=st.ph=='bet'?0:st.s.reduce((a,o)=>a+o.q,0);if(st.ph=='bet'){if(v){pile(v,196,630);tag(fmt(v)+'개',v>99999?230:196,682,max(170,70+fmt(v).length*24))}else if(q&&F.length)tag('칩을 눌러 걸어요',210,660,330)}
+ const v=MP.bet?myStake():MP.pick,pot=st.ph=='bet'?0:st.s.reduce((a,o)=>a+o.q,0);if(st.ph=='bet'){if(v){pile(v,410,630);tag(fmt(v)+'개',410,682,max(170,70+fmt(v).length*24))}else if(q&&F.length)tag('칩을 눌러 걸어요',210,660,330)}
  else{if(q){tag(`내가 건 칩 ${fmt(q.q)}개`,250,800,max(340,246+fmt(q.q).length*24));const n=MP.bet?q.q-bal:0;if(n>0)tag(`사채 ${fmt(n)}개`,206,730,144+fmt(n).length*24)}pile(pot,540,670);tag(`모인 칩 ${fmt(pot)}개`,540,726,max(300,212+fmt(pot).length*24))}
  if(st.ph=='play')tag(st.tl+'초',1300,560,140);if(MP.w+MP.l)tag(`${MP.w}승 ${MP.l}패`,1390,650,210)}
 function drawRC(t,s){const st=MP.st,q=seat(),V=G.win,on=st.ph=='bet',R=on?null:raceOf(st),T=R?raceT(R,st):0,end=st.ph=='end';put(SP.track,0,150);
