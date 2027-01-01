@@ -26,7 +26,7 @@ button:disabled{opacity:.38;transform:none;cursor:default}
 button:focus{outline:none}button:focus-visible{outline:6px dashed var(--ink);outline-offset:2px;border-radius:40px}
 .card{position:absolute}[hidden]{display:none!important}
 .scr{position:absolute;inset:0;display:none}
-[data-s=load] #load,[data-s=title] #title,[data-s=bj] #bj,[data-s=rl] #rl,[data-s=sl] #sl,[data-s=mp] #mp,[data-s=md] #md{display:block}
+[data-s=load] #load,[data-s=title] #title,[data-s=bj] #bj,[data-s=rl] #rl,[data-s=sl] #sl,[data-s=mp] #mp,[data-s=md] #md,[data-s=bk] #bk{display:block}
 [data-s=bj] .hud,[data-s=rl] .hud,[data-s=sl] .hud,[data-s=mt] .hud,[data-s=mq] .hud{display:block}.hud{display:none}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 </style>
@@ -49,12 +49,14 @@ h1 i{display:inline-block;font-style:normal}
 .gm{top:592px;width:224px;height:256px;font-size:49px;padding-top:164px}
 #g0{left:70px}#g1{left:295px}#g2{left:520px}#g3{left:745px}
 .gm .pic{position:absolute;left:37px;top:14px;width:150px;height:150px}
+#vault{left:1384px;top:30px;width:190px;height:222px;font-size:39px;padding-top:126px;line-height:1}#vault i{display:block;font-style:normal;font-size:30px;margin-top:3px;color:var(--wine)}#vault .pic{position:absolute;left:33px;top:7px;width:124px;height:124px}
 #fresh{left:1236px;top:754px;width:310px;height:104px;font-size:40px}
 </style>
 <div id="title" class="scr">
  <div id="tcard" class="card"><h1 aria-label="달빛 수채화 카지노"><span aria-hidden="true">달빛 수채화</span><b aria-hidden="true">카지노</b></h1></div>
  <div id="note" class="card"><p>어른을 위한 놀이예요.<br>가짜 칩만 쓰고, 진짜 돈은 쓰지 않아요.</p></div>
  <button id="g0" class="gm">블랙잭</button><button id="g1" class="gm">룰렛</button><button id="g2" class="gm">슬롯머신</button><button id="g3" class="gm">친구 대결</button>
+ <button id="vault">은행 금고<i id="vamt"></i></button>
  <button id="fresh">칩 1,000개 받기</button>
 </div>
 
@@ -62,6 +64,7 @@ h1 i{display:inline-block;font-style:normal}
 #home{left:44px;top:38px;width:190px;height:104px;font-size:50px}
 #bank{left:252px;top:38px;width:330px;height:104px}
 #bank b{position:absolute;right:30px;top:26px;font-size:56px;line-height:1}
+#bank #owe{position:absolute;right:30px;bottom:15px;font-style:normal;font-size:27px;line-height:1;color:var(--wine)}#bank.debt b{top:13px;font-size:46px}button .tx{white-space:pre-line}
 #bank .pic{position:absolute;left:20px;top:14px;width:76px;height:76px}
 .rnd{top:36px;width:108px;height:108px;font-size:66px}#rule{left:1322px}#snd{left:1444px}
 #msg{position:absolute;padding:10px 40px;white-space:nowrap;font-size:52px;pointer-events:none;transform:translate(-50%,-50%) rotate(-.6deg);text-align:center;z-index:3;
@@ -78,7 +81,7 @@ h1 i{display:inline-block;font-style:normal}
 </style>
 <div class="hud">
  <button id="home">나가기</button>
- <div id="bank" class="card" role="status" aria-label="가진 칩"><b>1,000</b></div>
+ <div id="bank" class="card" role="status" aria-label="가진 칩"><b>1,000</b><i id="owe"></i></div>
  <button id="rule" class="rnd" aria-label="놀이 방법">?</button><button id="snd" class="rnd" aria-label="소리 켜고 끄기"></button>
  <p id="msg" role="status"></p>
  <div id="chips"><button id="c0" class="chip">10</button><button id="c1" class="chip">50</button><button id="c2" class="chip">100</button><button id="c3" class="chip">500</button><button id="c4" class="chip" aria-label="가진 칩의 4분의 1">1/4</button><button id="c5" class="chip" aria-label="가진 칩의 3분의 1">1/3</button><button id="c6" class="chip" aria-label="가진 칩의 2분의 1">1/2</button><button id="c7" class="chip" aria-label="가진 칩 모두 걸기">올인</button></div>
@@ -119,9 +122,20 @@ h1 i{display:inline-block;font-style:normal}
 #md_bj{left:90px}#md_ip{left:580px}#md_rc{left:1070px}#mdc{left:565px;top:720px;width:470px;height:110px;font-size:50px}
 #lanes{display:none}[data-s=mt][data-m=rc] #lanes{display:block}#lanes button{left:22px;width:300px;height:106px}#lanes b,#lanes i{position:absolute;left:0;right:0;font-style:normal;line-height:1}#lanes b{top:18px;font-size:44px}#lanes i{top:66px;font-size:30px;line-height:30px}#lanes button:disabled{opacity:1}
 #lanes .on::after{content:"";position:absolute;inset:-3px;border:7px solid #ffd66e;border-radius:34px;box-shadow:0 0 0 3px var(--ink)}
-[data-s=mt][data-m=rc] #msg{left:950px;top:92px;font-size:44px}[data-s=mt][data-m=ip] #msg{left:800px;top:528px}
+[data-s=mt][data-m=rc] #msg{left:950px;top:92px;font-size:44px}[data-s=mt][data-m=ip] #msg{left:800px;top:542px}
 [data-s=mt][data-m=ip] #turn .act{font-size:46px}[data-s=mt][data-m=ip] #turn .dc{width:calc(100% + 28px)!important}[data-s=mt][data-m=ip] #hit{left:926px;width:210px}[data-s=mt][data-m=ip] #stand{left:1142px;width:218px}[data-s=mt][data-m=ip] #dbl{left:1366px;width:200px}
 </style>
+<style>
+#bkb{left:44px;top:38px;width:190px;height:104px;font-size:50px}
+#bl{left:60px;top:160px;width:600px;height:690px}#bl p{position:absolute;left:20px;right:20px;text-align:center;line-height:1;white-space:nowrap}#bl .pic{position:absolute;left:130px;top:20px;width:340px;height:340px}
+#bv{top:372px;font-size:84px;color:var(--wine)}#bpi{top:474px;font-size:37px}#bnx{top:594px;font-size:37px}#btr{position:absolute;left:70px;right:70px;top:536px;height:34px;border:5px solid var(--ink);border-radius:20px;background:#fffaf0;overflow:hidden}#bbar{height:100%;width:0;background:#f2b64c;transition:width .9s linear}
+#br{left:690px;top:40px;width:860px;height:810px}#br h2{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:72px;line-height:1}#br p{position:absolute;left:30px;right:30px;text-align:center;line-height:1.3;white-space:nowrap}
+#bmy{top:128px;font-size:40px}#bin{top:204px;font-size:46px}#bout{top:424px;font-size:46px}#bsay{top:638px;font-size:38px;color:var(--wine)}#bno{top:700px;font-size:31px}
+.bb{width:188px;height:112px;font-size:46px}#bi1,#bo1{font-size:40px}
+</style>
+<div id="bk" class="scr"><button id="bkb">나가기</button>
+ <div id="bl" class="card"><p id="bv"></p><p id="bpi"></p><div id="btr" aria-hidden="true"><div id="bbar"></div></div><p id="bnx"></p></div>
+ <div id="br" class="card"><h2>은행 금고</h2><p id="bmy"></p><p id="bin"></p><p id="bout"></p><button id="bi0" class="bb" style="left:39px;top:272px">100개</button><button id="bi1" class="bb" style="left:237px;top:272px">1,000개</button><button id="bi2" class="bb" style="left:435px;top:272px">절반</button><button id="bi3" class="bb" style="left:633px;top:272px">전부</button><button id="bo0" class="bb" style="left:39px;top:492px">100개</button><button id="bo1" class="bb" style="left:237px;top:492px">1,000개</button><button id="bo2" class="bb" style="left:435px;top:492px">절반</button><button id="bo3" class="bb" style="left:633px;top:492px">전부</button><p id="bsay" role="status"></p><p id="bno">켜 두면 1분마다 원금의 1%가 이자로 붙어요.</p></div></div>
 <div id="md" class="scr"><button id="mdb">나가기</button><div id="mdt" class="card"><h2>무엇을 할까요?</h2></div>
  <button id="md_bj" class="md"><b>블랙잭</b><i>21에 가까우면 이겨요</i></button><button id="md_ip" class="md"><b>인디언 포커</b><i>내 카드만 안 보여요</i></button><button id="md_rc" class="md"><b>동물 경마</b><i>1등 할 동물에 걸어요</i></button>
  <button id="mdc">방 코드 넣기</button></div>
@@ -372,7 +386,7 @@ const total=()=>G.s=='rl'?[...RL.bets.values()].reduce((a,b)=>a+b,0):G.s=='bj'?B
 const amt=(i,n=bal)=>i<4?CHV[i]:max(1,floor(n*FR[i-4]+1e-6)); // 룰렛은 아직 안 건 칩(n)으로 계산해요
 /* 칩이 1만 개를 넘으면 10, 50, 100 대신 4분의 1, 3분의 1, 2분의 1이 나와요. 올인은 늘 있어요 */
 const RICH=10000,shown=()=>bal>RICH?[3,4,5,6,7]:[0,1,2,3,7],fix=i=>shown().includes(i)?i:bal>RICH?3:i>3?1:i;
-function sync(){if(G.s=='mt')return syncMT();if(G.s=='mq')return syncMQ();if(!G.busy){chip=fix(chip);SL.pick=fix(SL.pick)}const sh=shown();if(G.s=='sl'&&!G.busy)SL.bet=amt(SL.pick);const b=G.busy,s=G.s,t=total(),left=bal-t,turn=s=='bj'&&BJ.phase=='turn';
+function sync(){owe();if(G.s=='mt')return syncMT();if(G.s=='mq')return syncMQ();if(!G.busy){chip=fix(chip);SL.pick=fix(SL.pick)}const sh=shown();if(G.s=='sl'&&!G.busy)SL.bet=amt(SL.pick);const b=G.busy,s=G.s,t=total(),left=bal-t,turn=s=='bj'&&BJ.phase=='turn';
  const bk=document.querySelector('#bank b');{const v=max(0,b&&s=='sl'?bal:left);if(G.roll){G.roll.b=v}else bk.textContent=fmt(v)}bk.style.fontSize=bk.textContent.length>10?'27px':bk.textContent.length>7?'35px':bk.textContent.length>6?'44px':'';
  $('turn').hidden=!turn;$('go').hidden=turn;$('clear').hidden=turn||s=='sl';
  const broke=!b&&s!='title'&&left+t<10;label('go',broke?'칩 받기':GO[s]||'');
@@ -382,10 +396,43 @@ function sync(){if(G.s=='mt')return syncMT();if(G.s=='mq')return syncMQ();if(!G.
  for(const e of document.querySelectorAll('#board button'))e.disabled=b;$('rl').classList.toggle('busy',b)}
 function label(i,s){const b=$(i);let n=b.querySelector('.tx');if(!n){n=document.createElement('span');n.className='tx';b.append(n)}n.textContent=s}
 function refill(){bal=START;save();MP.pick=0;RL.bets.clear();BJ.bet=0;chipsOnBoard();SFX.win();msg('공짜 칩 1,000개를 받았어요');sync();if(G.s=='mt')pub()}
-function settle(got,cost,word){bal+=got-cost;save();return got-cost}
+/* ---------- 빚과 은행 금고 ----------
+   빚: 인디언 포커에서 칩이 모자라면 사채로 걸 수 있어요. 지면 칩 1,000개는 남지만, 모자란 만큼 빚이 돼요.
+   빚이 있는 동안 1,000개를 넘는 칩은 모두 빚을 갚는 데 먼저 써요.
+   금고: 1,000개를 넘는 칩만 넣을 수 있고, 화면을 켜 둔 동안 1분마다 원금의 1%가 이자로 붙어요. 이자는 1/100개까지 세요. */
+const MIN=60000,num=(v,d=0)=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):d;
+let debt=0;const B={p:0,i:0,ms:0,t:0};
+const loadDebt=()=>{try{debt=num(localStorage.getItem('casino-debt'))}catch{}},loadB=()=>{try{const o=JSON.parse(localStorage.getItem('casino-bank')||'null');if(o)for(const k in B)B[k]=num(o[k])}catch{}};
+const saveB=()=>{try{localStorage.setItem('casino-bank',JSON.stringify(B))}catch{}},vault=()=>B.p+floor(B.i/100);
+loadDebt();loadB();
+/* 1,000개를 넘는 칩으로 빚부터 갚아요. 갚은 만큼을 알려 줘요 */
+function payDebt(){const v=debt&&bal>START?min(debt,bal-START):0;bal-=v;debt-=v;try{localStorage.setItem('casino-debt',debt)}catch{}return v}
+function settle(got,cost){bal+=got-cost;let lent=0;if(bal<0){lent=-bal;debt+=lent;bal=START}G.paid=payDebt();save();
+ const s=G.s,say=lent?`모자란 ${fmt(lent)}개는 빚으로 남았어요`:G.paid?debt?`딴 칩으로 빚 ${fmt(G.paid)}개를 갚았어요`:'빚을 다 갚았어요! 이제 칩이 쌓여요':'';
+ if(say)setTimeout(()=>{if(G.s==s&&/땄어요|잃었어요|가졌어요/.test($('msg').textContent))msg(say)},2000);return got-cost}
+/* 가진 칩 칸 아래에 작게: 지금 쓰고 있는 사채나 갚을 빚 */
+function owe(){const lent=G.s=='mt'&&MP.st?.m=='ip'&&MP.bet?max(0,myStake()-bal):0,s=lent?`사채 ${fmt(lent)}개`:debt?`빚 ${fmt(debt)}개`:'';$('owe').textContent=s;$('bank').classList.toggle('debt',!!s);$('vamt').textContent=fmt(vault())+'개'}
+/* 이자 시계: 여러 창을 켜도 한 번만 세고, 화면을 꺼 둔 시간은 세지 않아요 */
+function bankTick(){if(document.hidden)return;loadB();const now=Date.now(),d=now-B.t;B.t=now;let up=0;if(!B.p)B.ms=0;else if(d>0&&d<5000){B.ms+=d;while(B.ms>=MIN){B.ms-=MIN;B.i+=B.p;up=B.p}}if(B.p||up)saveB();if(up&&G.s=='bk'){SFX.coin();G.pulse=1;bankSay(`이자 ${(up/100).toLocaleString('ko-KR')}개가 들어왔어요!`)}if(G.s=='bk')bankUI();else if(G.s=='title')$('vamt').textContent=fmt(vault())+'개'}
+const BOPT=[()=>100,()=>1000,n=>floor(n/2),n=>n],bankSay=s=>{$('bsay').textContent=s};
+function bankUI(){const can=max(0,bal-START),v=vault(),left=Math.ceil((MIN-B.ms)/1000);$('bv').textContent=fmt(v)+'개';$('bv').style.fontSize=min(84,Math.floor(880/(fmt(v).length+2)))+'px';$('bpi').textContent=`원금 ${fmt(B.p)}개 · 이자 ${fmt(floor(B.i/100))}개`;
+ $('bnx').textContent=B.p?`${left}초 뒤에 +${(B.p/100).toLocaleString('ko-KR')}개`:'칩을 넣으면 이자가 붙어요';$('bbar').style.width=(B.p?B.ms/MIN*100:0)+'%';
+ $('bmy').textContent=`내 칩 ${fmt(bal)}개`+(debt?` · 빚 ${fmt(debt)}개`:'');$('bin').textContent=`넣기 (${fmt(can)}개까지)`;$('bout').textContent=`찾기 (${fmt(v)}개까지)`;
+ for(let i=0;i<4;i++){const a=BOPT[i](can),b=BOPT[i](v);$('bi'+i).disabled=a<1||a>can;$('bo'+i).disabled=b<1||b>v}}
+function bankPut(i){loadB();const can=max(0,bal-START),n=BOPT[i](can);if(n<1||n>can)return;if(!B.p){B.ms=0;B.t=Date.now()}bal-=n;B.p+=n;save();saveB();SFX.chip();bankSay(`${fmt(n)}개를 금고에 넣었어요`);bankUI()}
+function bankGet(i){loadB();const v=vault(),n=BOPT[i](v);if(n<1||n>v)return;const a=min(n,floor(B.i/100));B.i-=a*100;B.p-=n-a;bal+=n;const paid=payDebt();save();saveB();SFX.coin();bankSay(paid?debt?`빚 ${fmt(paid)}개를 먼저 갚았어요`:`빚 ${fmt(paid)}개를 다 갚았어요!`:`${fmt(n)}개를 찾았어요`);bankUI()}
+function bankOpen(){loadB();bankSay(debt?'빚이 있으면 찾은 칩으로 빚부터 갚아요':'기본 칩 1,000개는 넣을 수 없어요');bankUI()}
+setInterval(bankTick,1000);
+function vaultP(g){for(const s of[-1,1])shape(g,box(s*104-26,122,52,34,8),C.navy,{c2:C.navy2,d:1});
+ shape(g,box(-160,-140,320,272,34),C.lav,{c2:C.navy,d:.95,sh:.5,edge:12,w:6.5});const d=box(-128,-110,256,212,22);shape(g,d,C.lav,{c2:C.lav2,d:.6,w:5});
+ for(const y of[-62,54])shape(g,box(-148,y-22,30,44,8),C.gold,{c2:C.gold2,d:1,w:4});for(const[x,y]of[[-104,-88],[104,-88],[-104,80],[104,80]])shape(g,ell(x,y,8,8),C.gold,{c2:C.gold2,d:1,grow:1,w:3});
+ shape(g,ell(6,-4,76,75),C.gold,{c2:C.gold2,d:1,sh:.4,w:5.5});ink(g,ell(6,-4,60,59),true,3,'#fff0c4');for(let i=0;i<4;i++){const a=i*PI/4+.3;ink(g,[[6-cos(a)*50,-4-sin(a)*50],[6+cos(a)*50,-4+sin(a)*50]],false,9);}
+ shape(g,ell(6,-4,25,25),C.coral,{c2:C.wine,d:1,w:5});dot(g,-1,-12,5,5,'#fff')}
+/* 글자가 칸을 넘지 않는 크기 */
+const fitW=(t,z,w)=>{cx.font=`700 ${z}px Gaegu,"Noto Sans KR","Noto Sans CJK KR",sans-serif`;return Math.floor(z*min(1,w/cx.measureText(t).width))};
 /* 땄을 때 잔치: lv 1 작은 승리, 2 콤보나 큰 승리, 3 아주 큰 승리 */
 const BANK=[292,90];
-function celebrate(net,ratio,o){const lv=ratio>=20?3:ratio>=3||o.big?2:1,old=bal-net;G.win={t:0,T:[2.4,3.2,4.6][lv-1],lv,net,...o,shots:0};SFX.win(lv,o.up);
+function celebrate(net,ratio,o){const lv=ratio>=20?3:ratio>=3||o.big?2:1,old=bal-net+(G.paid||0);G.win={t:0,T:[2.4,3.2,4.6][lv-1],lv,net,...o,shots:0};SFX.win(lv,o.up);
  G.roll={t:-.45,a:max(0,old-(o.held||0)),b:bal,T:[.8,1.1,1.8][lv-1],tk:0};
  if(calm)return;const fx=G.fx,add=f=>fx.push(f);
  for(let i=0;i<[14,30,60][lv-1];i++){const a=rnd(-PI*.92,-PI*.08),v=rnd(260,760);add({x:o.x,y:o.y,vx:cos(a)*v,vy:sin(a)*v,g:900,l:rnd(.9,1.6),k:i%5,z:rnd(.8,1.15),r:rnd(0,6),w:3})}
@@ -438,7 +485,7 @@ function pub(){if(!MP.net)return;const t={v:1,code:MP.code,nick:MP.nick,chips:ba
 /* ---------- 기기끼리 잇기 ----------
    길이 세 개예요. 첫째는 두 기기를 직접 잇는 길(PeerJS), 둘째와 셋째는 누구나 쓰는 무료 중계 서버를 거치는 길(MQTT, Nostr).
    와이파이나 데이터에 따라 직접 잇는 길이 막히면 저절로 중계로 가요. 오가는 것은 별명, 칩 수, 카드뿐이에요. */
-const PRE='dalbit-casino-r5-',LIB=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],RELAY=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const PRE='dalbit-casino-r6-',LIB=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],RELAY=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const loadPeer=async()=>{for(const u of LIB){if(window.Peer)return true;await new Promise(r=>{const s=document.createElement('script');s.src=u;s.onload=s.onerror=r;setTimeout(r,8000);document.head.append(s)})}return!!window.Peer};
 /* 중계 서버 하나와 이야기하는 아주 작은 MQTT 3.1.1 */
 function relay(url,topic,got,ready){const te=new TextEncoder(),td=new TextDecoder(),str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};let ws=null,live=false,dead=false,buf=new Uint8Array(0),again=0;
@@ -448,7 +495,7 @@ function relay(url,topic,got,ready){const te=new TextEncoder(),td=new TextDecode
  const open=()=>{if(dead)return;buf=new Uint8Array(0);try{ws=new WebSocket(url,'mqtt')}catch{return}ws.binaryType='arraybuffer';const w=ws;ws.onopen=()=>put(0x10,[...str('MQTT'),4,2,0,30,...str('dalbit'+rand(4294967296).toString(36)+rand(4294967296).toString(36))]);ws.onmessage=e=>{if(w!=ws||typeof e.data=='string')return;const a=new Uint8Array(e.data),n=new Uint8Array(buf.length+a.length);n.set(buf);n.set(a,buf.length);buf=n;read()};ws.onclose=()=>{if(w!=ws)return;live=false;if(!dead)setTimeout(open,min(15000,1500*++again))}};
  const iv=setInterval(()=>live&&put(0xc0,[]),12000);open();
  return{up:()=>live,send:s=>live&&put(0x30,[...str(topic),...te.encode(s)]),shut(){dead=true;clearInterval(iv);live=false;try{ws?.close()}catch{}}}}
-const relayOk=()=>new Promise(ok=>{const rs=[],end=v=>{rs.forEach(r=>r.shut());ok(v)};for(const u of RELAY)rs.push(relay(u,'dalbit-casino/v4/hello',()=>{},()=>end(true)));rs.push(nostr('dalbit-casino/v4/hello',()=>{},()=>end(true)));setTimeout(()=>end(false),7000)});
+const relayOk=()=>new Promise(ok=>{const rs=[],end=v=>{rs.forEach(r=>r.shut());ok(v)};for(const u of RELAY)rs.push(relay(u,'dalbit-casino/v5/hello',()=>{},()=>end(true)));rs.push(nostr('dalbit-casino/v5/hello',()=>{},()=>end(true)));setTimeout(()=>end(false),7000)});
 /* 셋째 길: 누구나 쓰는 Nostr 중계. 웹과 같은 443번 문으로만 다녀서 막히는 일이 적어요.
    여기서는 소식마다 서명이 있어야 해서, 한 번 쓰고 버리는 열쇠로 BIP340 서명을 해요. */
 const NOSTR=['wss://relay.damus.io','wss://nos.lol','wss://relay.primal.net','wss://offchain.pub'];
@@ -482,7 +529,7 @@ function makeNet(){const newId=()=>'p'+rand(4294967296).toString(36)+rand(429496
  const bye=()=>{const m=JSON.stringify({id,bye:1});for(const l of links)if(l.open)try{l.send(m)}catch{}for(const r of rel)r.send(m)};addEventListener('pagehide',bye);addEventListener('pageshow',e=>e.persisted&&location.reload());
  const shut=()=>{bye();for(const l of links)try{l.close()}catch{}links.clear();far.clear();for(const r of rel)r.shut();rel=[];try{peer?.destroy()}catch{}peer=null;fire()};
  const until=(f,ms)=>new Promise(ok=>{const t=Date.now(),iv=setInterval(()=>{const v=f();if(v||Date.now()-t>ms){clearInterval(iv);ok(v)}},60)}),up=()=>rel.some(r=>r.up());
- const relays=c=>{const tp='dalbit-casino/v4/'+c,rdy=()=>all();rel=[...RELAY.map(u=>relay(u,tp,d=>got(d,null,true),rdy)),nostr(tp,d=>got(d,null),rdy)]};
+ const relays=c=>{const tp='dalbit-casino/v5/'+c,rdy=()=>all();rel=[...RELAY.map(u=>relay(u,tp,d=>got(d,null,true),rdy)),nostr(tp,d=>got(d,null),rdy)]};
  const boot=(pid,to)=>{const o={r:window.Peer?'':'fail',miss:false};if(o.r)return o;let p;try{p=peer=new Peer(pid,{debug:0})}catch{o.r='fail';return o}p.on('open',()=>{if(!o.r&&to)wire(p.connect(to,{reliable:true}));o.r='ok'});p.on('connection',wire);p.on('error',e=>{if(e.type=='peer-unavailable')o.miss=true;else if(!o.r)o.r=e.type=='unavailable-id'?'taken':'fail'});return o};
  /* 방에 들어갈 때마다 새 번호표를 받아요 */
  const reset=()=>{shut();mine.peer=id=newId()};
@@ -507,8 +554,8 @@ const isPerm=a=>Array.isArray(a)&&a.length==4&&[0,1,2,3].every(n=>a.includes(n))
 const GAMES={
  bj:{round(){},ok:()=>true,view:()=>({}),seat:()=>({})},
  ip:{round(){HO.tn=0;HO.cu=0;HO.u=-1},ok:()=>true,
-  start(now){const S=HO.seats;HO.shoe=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)HO.shoe.push({r,s});HO.cap=max(HO.stake,min(...S.map(s=>isNum(s.t.chips,0,1e12)?s.t.chips:0)));HO.cu=HO.stake;HO.up=0;for(const s of S)Object.assign(s,{q:HO.stake,d:false,act:false,l:''});HO.plan=S.map((_,i)=>i);HO.ph='deal';HO.next=now+900},
-  can:()=>HO.up<RAISES&&HO.cu+HO.stake<=HO.cap,
+  start(now){const S=HO.seats;HO.shoe=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)HO.shoe.push({r,s});HO.cu=HO.stake;HO.up=0;for(const s of S)Object.assign(s,{q:HO.stake,d:false,act:false,l:''});HO.plan=S.map((_,i)=>i);HO.ph='deal';HO.next=now+900},
+  can:()=>HO.up<RAISES&&HO.cu+HO.stake<1e12,
   turn(i,now){HO.u=i;HO.tn++;HO.end=now+IPWAIT},
   tick(now,mine,gone){const S=HO.seats,n=S.length;
    if(HO.ph=='deal'){if(now<HO.next)return;HO.next=now+420;const q=HO.plan.shift();if(q!=null)S[q].h.push(take());else{HO.ph='play';this.turn((HO.r-1)%n,now)}return}
@@ -544,22 +591,27 @@ const X={
   end(q,st,b,w){return`${ANI[st.or[0]]} 1등! 칩 ${fmt(w>0?w:b)}개를 ${w>0?'땄어요':'잃었어요'}`}}};
 const HEADS={1:[800],2:[560,1040],3:[420,800,1180]},HK={달토끼:1,별고양이:3,꼬마곰:0,구름양:4,밤부엉이:5,솜여우:2};
 const headOf=n=>{const b=n.replace(/\d$/,'');return HK[b]??max(0,NAMES.indexOf(b))%6};
-const turnText=(a,b,c)=>{label('hit',a);label('stand',b);label('dbl',c)};
+const turnText=(...a)=>['hit','stand','dbl'].forEach((k,i)=>{label(k,a[i]);$(k).style.fontSize=a[i].includes('\n')?a[i].length>15?'27px':'33px':''});
+/* 이만큼까지 걸 때 새로 빌려야 하는 칩 */
+const lend=(s,to,q)=>{const n=to-max(bal,q.q);return n>0?`${s}\n사채 ${fmt(n)}개`:s};
 function ipMove(a){const st=MP.st;if(st?.ph!='play'||st.u!=MP.me||MP.mv?.tn==st.tn)return;MP.mv={g:st.g,r:st.r,tn:st.tn,a};SFX.pop();MP.dirty=true;pub();mpSync()}
 function syncX(){const st=MP.st,q=seat(),ip=st.m=='ip',on=st.ph=='bet',bet=on&&!!q&&!!foe2(),t=MP.bet?myStake():on?MP.pick:0,mine=ip&&st.ph=='play'&&!!q&&!q.d,my=mine&&st.u==MP.me&&MP.mv?.tn!=st.tn,sh=shown(),broke=!!q&&on&&!MP.bet&&bal<10;
  const bk=document.querySelector('#bank b'),v=max(0,bal-t);if(G.roll)G.roll.b=v;else bk.textContent=fmt(v);bk.style.fontSize=bk.textContent.length>10?'27px':bk.textContent.length>7?'35px':bk.textContent.length>6?'44px':'';
- $('turn').hidden=!mine;$('dbl').hidden=false;if(ip)turnText('더 걸기',q&&q.q<st.cu?'따라가기':'그대로','그만두기');$('hit').disabled=!my||!st.up;$('stand').disabled=$('dbl').disabled=!my;
+ $('turn').hidden=!mine;$('dbl').hidden=false;if(ip&&q)turnText(st.up?lend('더 걸기',st.cu+st.b,q):'더 걸기',q.q<st.cu?lend('따라가기',st.cu,q):'그대로','그만두기');$('hit').disabled=!my||!st.up;$('stand').disabled=$('dbl').disabled=!my;
  $('go').hidden=$('clear').hidden=!on;label('go',broke?'칩 받기':MP.bet?'기다려요':'준비!');label('clear','지우기');$('go').disabled=!broke&&(!bet||!!MP.bet||!MP.pick||!ip&&MP.an==null);$('clear').disabled=!on||!t;$('home').disabled=!!MP.bet&&!on;
  for(let i=0;i<8;i++){const c=$('c'+i);c.disabled=!bet||!!MP.bet||bal-(i<4?t:0)<amt(i);c.hidden=!on||!sh.includes(i);c.style.left=50+sh.indexOf(i)*134+'px';c.classList.remove('on')}
  if(!ip)for(let i=0;i<4;i++){const b=$('ln'+i),o=ODDS[st.od[i]],who=on?[]:st.s.filter(s=>s.a==i).map(s=>s.p==MP.me?'나':s.n),x=on?`이길 확률 ${o[0]}%`:who.join(', ');b.disabled=!bet||!!MP.bet;b.classList.toggle('on',(on?MP.an:q?.a)===i);b.children[1].textContent=`${ANI[i]} ${o[1]/10}배`;b.children[2].textContent=x;b.children[2].style.fontSize=min(30,Math.floor(500/max(1,x.length)))+'px'}}
+/* 이름 아래에 건 칩을 크게 */
+function bet4(a,b,x,y,on){put(SP.tag,x,y,0,2.2,1.42);word(a,x,y-19,fitW(a,30,270),INK,0);word(b,x,y+18,fitW(b,41,278),on?'#b53048':INK,0)}
 function drawIP(t,s,rays){const st=MP.st,q=seat(),V=G.win,F=foes(),sp=HEADS[F.length]||[],open=st.ph=='end';put(SP.table,0,248);rays(1);put(SP.back,1480,236,.08,.9);put(SP.back,1474,230,.05,.9);tag('방 코드 '+MP.code,170,560,270);
  F.forEach((o,i)=>{const x=sp[i],me=o.p==st.u,y=314+(me?-abs(sin(t*5))*10*s:sin(t*1.6+i*2)*3*s),win=open&&o.w>0;if(me||win)put(SP.glow,x,y,0,1.25);cx.save();if(o.d)cx.globalAlpha=.45;put(SP.head[headOf(o.n)],x,y,win?sin(t*7)*.06*s:0,1.08,undefined,1,i);cx.restore();
   for(const c of MP.cards.get(o.p)||[])cardAt({...c,y:c.y+(y-314)});
-  name4(o.d?`${o.n} · 그만둠`:open&&o.w!=null?`${o.n} ${o.w>0?'+':o.w<0?'−':''}${fmt(abs(o.w))}`:st.ph=='bet'?`${o.n} · 칩 ${fmt(o.c)}개`:`${o.n} · ${fmt(o.q)}개`,x,424,me||win);
-  if(st.ph=='play'&&!o.d&&o.l&&!me)tag(o.l=='r'?'더!':'따라감',x+138,262,o.l=='r'?110:160)});
+  const on=st.ph!='bet',got=open&&o.w!=null;if(on&&!got&&o.q)pile(o.q,x-132,368);
+  bet4(o.n+(on&&!got&&o.q>o.c?' · 사채 씀':''),!on?`칩 ${fmt(o.c)}개`:got?`${o.w>0?'+':o.w<0?'−':''}${fmt(abs(o.w))}개`:`${o.d?'그만둠 · ':''}${fmt(o.q)}개 걸었어요`,x,430,on&&!o.d&&(!got||o.w>0));
+  if(st.ph=='play'&&!o.d&&o.l&&!me){const r=o.l=='r',z=r?`+${fmt(st.b)}개!`:'따라감',w=min(186,70+z.length*22);put(SP.tag,x+138,262,0,w/150,1);word(z,x+138,265,min(40,Math.floor((w-26)/(.5*z.length))),INK,0)}});
  const m=(MP.cards.get('me')||[])[0];if(m){const h=V&&V.t<2?max(0,sin(V.t*7))*24*s:0;cardAt({...m,y:m.y-h});if(m.f<.5&&abs(m.tx-m.x)<60)word('?',m.x,m.y+4,96,'#fffaf0',0)}
  const v=MP.bet?myStake():MP.pick,pot=st.ph=='bet'?0:st.s.reduce((a,o)=>a+o.q,0);if(st.ph=='bet'){if(v){pile(v,196,630);tag(fmt(v)+'개',v>99999?230:196,682,max(170,70+fmt(v).length*24))}else if(q&&F.length)tag('칩을 눌러 걸어요',210,660,330)}
- else{if(q)tag(`내가 건 칩 ${fmt(q.q)}개`,250,800,max(330,210+fmt(q.q).length*24));pile(pot,520,660);tag(`모인 칩 ${fmt(pot)}개`,520,716,max(300,190+fmt(pot).length*24))}
+ else{if(q){tag(`내가 건 칩 ${fmt(q.q)}개`,250,800,max(340,246+fmt(q.q).length*24));const n=MP.bet?q.q-bal:0;if(n>0)tag(`사채 ${fmt(n)}개`,206,730,144+fmt(n).length*24)}pile(pot,540,670);tag(`모인 칩 ${fmt(pot)}개`,540,726,max(300,212+fmt(pot).length*24))}
  if(st.ph=='play')tag(st.tl+'초',1300,560,140);if(MP.w+MP.l)tag(`${MP.w}승 ${MP.l}패`,1390,650,210)}
 function drawRC(t,s){const st=MP.st,q=seat(),V=G.win,on=st.ph=='bet',R=on?null:raceOf(st),T=R?raceT(R,st):0,end=st.ph=='end';put(SP.track,0,150);
  const sel=on?MP.an:q?.a;if(sel!=null){cx.globalAlpha=.32+.1*sin(t*4)*s;cx.fillStyle='#ffe28a';cx.fillRect(10,laneY(sel)-56,1580,112);cx.globalAlpha=1}
@@ -666,7 +718,7 @@ function mpSync(){if(G.s!='mt'||!MP.net)return;MP.me=myPeer()||MP.me;let st=null
  if(st.ph=='end'&&q&&o&&q.w!=null&&MP.done!=rk&&MP.bet)mpSettle(q,st,rk);sync()}
 /* 내가 고른 칩보다 많이 걸리는 일은 없어요 */
 const myStake=()=>!MP.bet?0:MP.st&&MP.st.ph!='bet'?MP.st.m=='ip'?seat()?.q||0:MP.st.m=='rc'?MP.bet.v:min(MP.bet.v,MP.st.b):MP.bet.v;
-function mpSettle(q,st,rk){MP.done=rk;const b=min(bal,myStake()),A=X[st.m],w=clamp(q.w,-b,b*(st.m=='rc'?9:MAX-1)),top=st.s.filter(x=>x.w>=0).length;settle(b+w,b);MP.bet=null;if(w>0)MP.w++;else if(w<0)MP.l++;
+function mpSettle(q,st,rk){MP.done=rk;const A=X[st.m],b=st.m=='ip'?myStake():min(bal,myStake()),w=clamp(q.w,-b,b*(st.m=='rc'?9:MAX-1)),top=st.s.filter(x=>x.w>=0).length;settle(b+w,b);MP.bet=null;if(w>0)MP.w++;else if(w<0)MP.l++;
  msg(A?A.end(q,st,b,w,top):w>0?top>1?`공동 1등! 칩 ${fmt(w)}개를 나눠 가졌어요`:`${power(q.h)==22?'블랙잭!':'이겼어요!'} 칩 ${fmt(w)}개를 땄어요`:!w?'비겼어요. 칩은 그대로예요':`${pts(q.h)>21?'21을 넘었어요.':'졌어요.'} 칩 ${fmt(b)}개를 잃었어요`);
  if(w>0){mood('s',4);celebrate(w,1,{x:800,y:600,tx:st.m=='rc'?800:1300,ty:st.m=='rc'?430:st.m=='ip'?440:338,rx:800,ry:560,held:b,big:!A&&power(q.h)==22||w>=b*2})}else w?SFX.lose():SFX.even();pub()}
 /* 상대가 두셋이면 작은 카드로 나란히 앉아요 */
@@ -818,7 +870,7 @@ function pile(v,x,y){let n=0;for(let i=3;i>=0;i--){while(v>=CHV[i]&&n<9){put(SP.
 function draw(){cx.setTransform(Q,0,0,Q,0,0);cx.globalAlpha=1;const t=G.t,s=calm?0:1;room();
  if(G.s=='title'){put(SP.cur,1520,0,0,-1,1);const y=sin(t*1.6)*6*s;put(SP.catB.h,1250,462+y,sin(t*1.1)*.02*s,1);for(let i=0;i<5;i++)cardAt({x:1250+(i-2)*88,y:632+abs(i-2)*13,rot:(i-2)*.14,f:1,r:[9,10,11,12,0][i],s:i%4});put(SP.chip[1],1024,560,-.2,1);put(SP.chip[3],1480,540+y,.2,1);tagBig();return}
  const V=G.win,rays=k=>{if(!V)return;const a=min(1,V.t*4,(V.T-V.t)*2);put(SP.rays,V.rx,V.ry,t*.35*s,k*(1+.04*sin(t*5)*s),undefined,a*.85);if(V.lv>1)put(SP.rays,V.rx,V.ry,-t*.22*s,k*1.45,undefined,a*.5)};
- if(G.s=='md')return;if(G.s=='mp'){put(SP.catB.h,800,206,0,.5);return}
+ if(G.s=='md'||G.s=='bk')return;if(G.s=='mp'){put(SP.catB.h,800,206,0,.5);return}
  if(G.s=='mt')drawMT(t,s,rays);if(G.s=='mq')drawMQ(t,s,rays);
  if(G.s=='bj'){const J=V?abs(sin(t*7))*16*s:0;put(SP.cat[G.mood],800,196+sin(t*1.6)*3*s-J,J*.004,.94);put(SP.table,0,138);rays(1);
   for(const c of BJ.him)cardAt(c);BJ.you.forEach((c,i)=>{const h=V&&V.t<2?max(0,sin(V.t*7-i*.7))*24*s:0;cardAt(h?{...c,y:c.y-h,rot:sin(V.t*7-i)*.05}:c)});combo();put(SP.back,1480,236,.08,.9);put(SP.back,1474,230,.05,.9);
@@ -835,11 +887,11 @@ function draw(){cx.setTransform(Q,0,0,Q,0,0);cx.globalAlpha=1;const t=G.t,s=calm
   cx.globalAlpha=a;const y=V.ty-V.t*9*s;cx.save();cx.translate(V.tx,y);cx.rotate(-.05+sin(t*4)*.02*s);cx.scale(max(.05,k),max(.05,k));word('+'+fmt(n),0,0,z,V.lv>2?'#c8452f':V.lv>1?'#b5662a':'#a8324e');if(V.lv>1)word(V.lv>2?'대박!':BJ.streak>1&&G.s=='bj'?BJ.streak+'연승 콤보!':'멋져요!',0,z*(V.below?.84:-.86),z*.5,'#2f6f73');cx.restore();cx.globalAlpha=1}}
 /* 연승 배지 */
 function combo(){const n=BJ.streak,t=G.t,s=calm?0:1;if(!n)return;const p=BJ.pop!=null?clamp((t-BJ.pop)/.5):1,k=p<1?1.5-.5*p:1+.03*sin(t*4)*s;put(SP.badge[min(2,n>1?n>5?2:1:0)],1400,562,sin(t*1.4)*.06*s,k);word(n+'연승',1400,565,n>9?44:52,'#fffaf0',0);tag(`또 이기면 ${comboRate(n+1)}배`,1384,672,340)}
-function tagBig(){tag(`내 칩 ${fmt(bal)}개`,bal>=START?1250:1106,806,bal>=START?380:244)}
+function tagBig(){if(debt)tag(`갚을 빚 ${fmt(debt)}개`,1250,738,190+fmt(debt).length*24);tag(`내 칩 ${fmt(bal)}개`,bal>=START?1250:1106,806,bal>=START?380:244)}
 let last=0;function tick(n){requestAnimationFrame(tick);const dt=min(.05,(n-last)/1000||0);last=n;if(!ready)return;update(dt);boil=calm?0:floor(G.t*4);draw()}
 
 /* ---------- 놀이 방법 ---------- */
-const HELP={ip:['인디언 포커',['다른 사람 카드는 다 보이고, 내 카드만 안 보여요.','차례가 오면 더 걸기, 따라가기, 그만두기를 골라요.','남은 사람 중 숫자가 가장 높으면 칩을 다 가져가요.','A가 제일 높고 2가 제일 낮아요. 같으면 나눠 가져요.','더 걸기는 한 판에 네 번까지예요.'],'25초 안에 안 고르면, 더 낼 칩이 있을 때는 그만둔 것으로 해요.\n방을 만든 사람은 화면을 켜 두어요.'],
+const HELP={ip:['인디언 포커',['다른 사람 카드는 다 보이고, 내 카드만 안 보여요.','차례가 오면 더 걸기, 따라가기, 그만두기를 골라요.','남은 사람 중 숫자가 가장 높으면 칩을 다 가져가요.','A가 제일 높고 2가 제일 낮아요. 같으면 나눠 가져요.','더 걸기는 네 번까지예요. 칩이 모자라면 사채를 써요.'],'사채로 지면 칩 1,000개와 빚이 남아요. 빚부터 갚아야 칩이 쌓여요.\n25초가 지나면 저절로 넘어가요. 방을 만든 사람은 화면을 켜 두어요.'],
  rc:['동물 경마',['1등 할 것 같은 동물과 걸 칩을 골라요.','모두 준비하면 다 같이 출발해요.','맞히면 건 칩에 배율을 곱해서 받아요.','이길 확률이 낮은 동물일수록 배율이 높아요.','판마다 동물들의 확률이 새로 바뀌어요.'],'누가 이길지는 버튼에 적힌 확률 그대로 뽑아요.\n방을 만든 사람은 화면을 켜 두어요.'],
  mq:['QR로 1대1 블랙잭',['칩을 걸고 카드를 고르면 QR이 나와요.','친구가 카메라로 찍으면 똑같은 카드로 겨뤄요.','친구가 끝나면 친구 화면의 QR을 내가 찍어요.','21에 가까운 쪽이 상대 칩을 가져와요. 같으면 비겨요.','다음 판은 순서를 바꿔 번갈아 먼저 해요.'],'한 판에 한 번씩만 찍으면 돼요. 칩은 각자 기기에서 정산돼요.'],mt:['친구들과 블랙잭',['2~4명이 칩을 걸고 모두 준비하면 시작해요.','가장 적게 건 사람에 맞춰 똑같이 걸려요.','다른 사람 카드는 첫 장만 보여요. 동시에 골라요.','21에 가장 가까운 한 명이 진 사람들 칩을 다 가져가요.','1등이 여럿이면 진 사람들 칩을 똑같이 나눠 가져요.'],'30초 안에 안 고르면 멈춘 것으로 해요. 방을 만든 사람은 화면을 켜 두어요. 나가면 방이 닫혀요.'],bj:['블랙잭',['카드 점수가 21에 가까우면 이겨요. 21을 넘으면 져요.','J, Q, K는 10점이고, A는 1점이나 11점이에요.','처음 두 장이 21이면 블랙잭! 건 칩의 1.5배를 따요.','‘두 배 걸기’는 두 배로 걸고 한 장만 더 받아요.','딜러는 17점이 될 때까지 카드를 받아요.','2~5연승은 1.2배, 6연승부터는 1.5배로 따요.'],'콤보 덕분에 잘하면 칩이 조금씩 늘어나요.\n진짜 카지노에는 이런 콤보가 없고, 카지노가 늘 유리해요.'],
  rl:['룰렛',['칩을 고르고, 공이 멈출 것 같은 칸을 눌러 걸어요.','초록 0을 맞히면 건 칩의 100배를 받아요!','다른 숫자를 맞히면 건 칩의 35배를 따요.','1~12 같은 열두 칸 묶음을 맞히면 2배를 따요.','빨강이나 홀수 같은 절반 칸은 건 만큼 따요.'],'0이 아닌 칸은 100개를 걸면 평균 97개쯤 돌아와요.\n앞에 나온 숫자는 다음 숫자와 상관없어요.'],
@@ -851,9 +903,9 @@ let rot90=false;
 function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;rot90=h>w*1.1&&matchMedia('(pointer:coarse)').matches;const sc=rot90?min(h/W,w/H):min(w/W,h/H);stage.style.transform=(rot90?'rotate(90deg) ':'')+`scale(${sc})`;
  const q=clamp(sc*(devicePixelRatio||1),.7,1.25);if(cv.width!=Math.round(W*q)){Q=q;cv.width=Math.round(W*q);cv.height=Math.round(H*q);if(ready)draw()}}
 const press=(i,f)=>$(i).addEventListener('click',()=>{wake();f()});
-function enter(s){$('qrbox').hidden=true;MP.cards.clear();G.s=s;stage.dataset.s=s;G.fx=[];stopWin();SFX.pop();if(s=='title'){sync();return}turnText('한 장 더','그만','두 배 걸기');stage.dataset.m='';if(s=='mq'||s=='md')return;if(s=='mp'){lobby();return}BJ.you=[];BJ.him=[];BJ.bet=0;BJ.phase='bet';RL.bets.clear();mark(null);chipsOnBoard();SL.hot=null;lightRow();fitBet();if(chip>3)chip=1;
+function enter(s){$('qrbox').hidden=true;MP.cards.clear();G.s=s;stage.dataset.s=s;G.fx=[];stopWin();SFX.pop();if(s=='title'){sync();return}turnText('한 장 더','그만','두 배 걸기');stage.dataset.m='';if(s=='mq'||s=='md')return;if(s=='bk'){bankOpen();return}if(s=='mp'){lobby();return}BJ.you=[];BJ.him=[];BJ.bet=0;BJ.phase='bet';RL.bets.clear();mark(null);chipsOnBoard();SL.hot=null;lightRow();fitBet();if(chip>3)chip=1;
  msg({bj:'칩을 걸고 카드를 받아요',rl:'걸고 싶은 칸을 눌러요',sl:'돌리기를 눌러요',mt:'자리에 앉고 있어요…'}[s]);sync()}
-press('g0',()=>enter('bj'));press('g1',()=>enter('rl'));press('g2',()=>enter('sl'));press('qrOut',()=>{$('qrbox').hidden=true;SFX.pop()});press('bigRoom',makeRoom);press('home',()=>{if(G.s=='mq')enter('mp');else if(G.s=='mt'){leaveRoom();enter('mp')}else enter('title')});press('g3',()=>enter('md'));press('mdb',()=>enter('title'));press('mdc',()=>enter('mp'));for(const k in MODES)press('md_'+k,()=>{MP.mode=k;enter('mp')});for(let i=0;i<4;i++)press('ln'+i,()=>{if(MP.bet||MP.st?.ph!='bet')return;MP.an=i;SFX.pop();MP.dirty=true;mpSync()});press('mback',()=>{MP.finding=false;enter('md')});press('reroll',()=>{MP.nick=NAMES[(NAMES.indexOf(MP.nick)+1)%NAMES.length];SFX.chip();lobby()});press('enterRoom',joinRoom);
+press('g0',()=>enter('bj'));press('g1',()=>enter('rl'));press('g2',()=>enter('sl'));press('qrOut',()=>{$('qrbox').hidden=true;SFX.pop()});press('bigRoom',makeRoom);press('home',()=>{if(G.s=='mq')enter('mp');else if(G.s=='mt'){leaveRoom();enter('mp')}else enter('title')});press('g3',()=>enter('md'));press('vault',()=>enter('bk'));press('bkb',()=>enter('title'));for(let i=0;i<4;i++){press('bi'+i,()=>bankPut(i));press('bo'+i,()=>bankGet(i))}press('mdb',()=>enter('title'));press('mdc',()=>enter('mp'));for(const k in MODES)press('md_'+k,()=>{MP.mode=k;enter('mp')});for(let i=0;i<4;i++)press('ln'+i,()=>{if(MP.bet||MP.st?.ph!='bet')return;MP.an=i;SFX.pop();MP.dirty=true;mpSync()});press('mback',()=>{MP.finding=false;enter('md')});press('reroll',()=>{MP.nick=NAMES[(NAMES.indexOf(MP.nick)+1)%NAMES.length];SFX.chip();lobby()});press('enterRoom',joinRoom);
 for(const b of document.querySelectorAll('#keys button'))b.addEventListener('click',()=>{wake();SFX.chip();const k=b.dataset.k;if(k=='x')MP.typed=MP.typed.slice(0,-1);else if(MP.typed.length<4)MP.typed+=k;lobby()});
 setInterval(mpSync,300);press('rule',help);press('ok',()=>{$('help').hidden=true;SFX.pop()});
 press('fresh',()=>{refill()});
@@ -875,7 +927,7 @@ for(const k of['contextmenu','selectstart','gesturestart','dblclick'])addEventLi
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('resize',fit);new ResizeObserver(fit).observe(document.documentElement);
 /* 30분마다 쉬어 가라고 알려 줘요 */
-setInterval(()=>{if(!['title','mp','md','mq'].includes(G.s)&&!G.busy&&BJ.phase!='turn')msg('30분 놀았어요. 잠깐 쉬어 갈까요?')},18e5);
+setInterval(()=>{if(!['title','mp','md','mq','bk'].includes(G.s)&&!G.busy&&BJ.phase!='turn')msg('30분 놀았어요. 잠깐 쉬어 갈까요?')},18e5);
 
 /* ---------- 그림 준비 ---------- */
 async function boot(){
@@ -895,14 +947,14 @@ async function boot(){
  SP.badge=[[C.lav,C.lav2],[C.coral,C.wine],[C.gold2,C.wine]].map(([a,b],j)=>one(230,230,115,115,g=>{const n=12+j*2,p=[];for(let i=0;i<n*2;i++){const q=TAU*i/n/2,r=i%2?78:98;p.push([cos(q)*r,sin(q)*r])}shape(g,p,a,{c2:b,d:1,sh:.4,edge:8,w:5});ink(g,ell(0,0,64,63,0,14),true,3,'#ffe9b8')},2));
  SP.glow=one(300,260,150,130,g=>{const r=g.c.createRadialGradient(0,0,20,0,0,130);r.addColorStop(0,'rgba(255,236,150,.95)');r.addColorStop(1,'rgba(255,226,120,0)');g.c.fillStyle=r;g.c.fillRect(-150,-130,300,260)},1,.6);
  SP.tag=one(170,84,85,42,g=>{const p=box(-75,-32,150,64,24);base(g,p,4);wash(g,p,C.gold,{d:.1});ink(g,p,true,4)},1);await nextFrame();
- await paintModes(one);
+ await paintModes(one);SP.vault=one(380,360,190,172,vaultP);await nextFrame();
  // 단추
  deco($('tcard'),900,380,g=>{const p=[[14,190],[34,90],[120,44],[250,20],[400,34],[540,12],[690,30],[810,54],[882,120],[888,210],[864,310],[760,352],[610,364],[450,350],[300,368],[150,350],[50,310]];base(g,p,7);wash(g,p,C.gold,{d:.07,sh:.12,edge:28,amp:8,c2:C.pink});ink(g,p,true,5,INK,4)});
  deco($('note'),900,120,sheet(900,120));deco($('bank'),330,104,sheet(330,104));deco($('pay'),466,524,sheet(466,524));deco(document.querySelector('#help .card'),1140,760,sheet(1140,760));
  const pic=(el,S,w=S.w*2)=>{const c=mkc(200,200);const k=200/max(S.w,S.h);c.getContext('2d').drawImage(S.f[0],100-S.w*k/2,100-S.h*k/2,S.w*k,S.h*k);c.className='pic';c.setAttribute('aria-hidden','true');el.append(c)};
  for(const[i,w,h,a,b]of[['go',320,136,C.gold,C.gold2],['clear',210,112,C.lav,C.pink],['hit',300,136,C.gold,C.gold2],['stand',260,136,C.teal,C.teal],['dbl',316,136,C.pink,C.coral],['home',190,104,C.cream,C.peach],['fresh',310,104,C.teal,C.teal],['ok',380,112,C.gold,C.gold2],['g0',224,256,C.felt,C.teal],['g1',224,256,C.pink,C.coral],['g2',224,256,C.gold,C.gold2],['g3',224,256,C.lav,C.pink],['bigRoom',560,150,C.gold,C.gold2],['qrOut',300,104,C.teal,C.teal],['reroll',214,96,C.teal,C.teal],['mback',190,104,C.cream,C.peach],['enterRoom',176,92,C.gold,C.gold2]])deco($(i),w,h,mainBtn(w,h,h>200?46:min(56,h*.4),a,b));
  for(const i of['go','clear']){const c=$(i).querySelector('.dc');c.style.width='calc(100% + 28px)'}
- const mc=mkc(300,300),mx=mc.getContext('2d');mx.scale(2,2);mx.translate(75,75);for(const[k,x,r]of[[0,-22,-.18],[1,22,.14]]){mx.save();mx.translate(x,2);mx.rotate(r);mx.scale(.7,.7);mx.drawImage(SP.face.f[0],-75,-102,150,204);word(k?'K':'A',-34,-56,46,k?'#b53048':'#3a3a72',0,mx);mx.drawImage(SP.lg[k].f[0],-50,-46,110,110);mx.restore()}mc.className='pic';$('g0').append(mc);pic($('g1'),SP.wheel);pic($('g2'),SP.sym[4]);pic($('bank'),SP.chip[1]);
+ const mc=mkc(300,300),mx=mc.getContext('2d');mx.scale(2,2);mx.translate(75,75);for(const[k,x,r]of[[0,-22,-.18],[1,22,.14]]){mx.save();mx.translate(x,2);mx.rotate(r);mx.scale(.7,.7);mx.drawImage(SP.face.f[0],-75,-102,150,204);word(k?'K':'A',-34,-56,46,k?'#b53048':'#3a3a72',0,mx);mx.drawImage(SP.lg[k].f[0],-50,-46,110,110);mx.restore()}mc.className='pic';$('g0').append(mc);pic($('g1'),SP.wheel);pic($('g2'),SP.sym[4]);pic($('bank'),SP.chip[1]);deco($('vault'),190,222,mainBtn(190,222,40,C.cream,C.peach));pic($('vault'),SP.vault);deco($('bl'),600,690,sheet(600,690));{const S=SP.vault,c=mkc(640,640),k=640/S.w;c.getContext('2d').drawImage(S.f[0],0,320-S.h*k/2,640,S.h*k);c.className='pic';c.setAttribute('aria-hidden','true');$('bl').append(c)}deco($('br'),860,810,sheet(860,810));deco($('bkb'),190,104,mainBtn(190,104,42,C.cream,C.peach));for(let i=0;i<4;i++){deco($('bi'+i),188,112,mainBtn(188,112,40,C.gold,C.gold2));deco($('bo'+i),188,112,mainBtn(188,112,40,C.teal,C.teal))}
  for(let k=0;k<8;k++)deco($('c'+k),128,128,g=>{g.c.translate(64,64);g.ox+=64;g.oy+=64;chipP(g,k)});
  deco($('rule'),108,108,small(()=>{}));deco($('mcard'),700,700,sheet(700,700));deco($('kcard'),700,760,sheet(700,760));deco(document.querySelector('#qrbox .card'),1240,690,sheet(1240,690));for(const b of document.querySelectorAll('#keys button'))if(b.dataset.k)deco(b,170,92,mainBtn(170,92,32,C.cream,C.peach));{const c=mkc(200,200),x=c.getContext('2d');for(const[k,u,v,z]of[['o',8,28,.36],['h',70,48,.36]])x.drawImage(SP.cat[k].f[0],u,v,340*z,330*z);c.className='pic';$('g3').append(c)}drawSound();
  $('pay').querySelector('ul').innerHTML='<li><b>몇 배</b><b>3개</b><b>4개</b><b>5개</b></li>'+[4,3,2,1,0].map(k=>`<li data-k="${k}">${PAY[k].map((v,i)=>`<b data-w="${k}-${i+3}">${fmt(v)}</b>`).join('')}</li>`).join('');for(const l of document.querySelectorAll('#pay li[data-k]')){pic(l,SP.sym[l.dataset.k]);l.prepend(l.lastChild)}
@@ -914,7 +966,7 @@ async function boot(){
  const cols=['#7a3f86','#2f6f73','#3f4f96','#b0572a','#7a3f86'],h=document.querySelector('h1 span'),bb=document.querySelector('h1 b');let n=0;for(const e of[h,bb]){const s=e.textContent;e.textContent='';for(const ch of s){if(ch==' '){e.append(' ');continue}const i=document.createElement('i');i.textContent=ch;i.style.cssText=`${e==h?`color:${cols[n%5]};`:''}transform:rotate(${[-5,4,-3,5,-4,3][n%6]}deg) translateY(${[3,-4,3,-2,4][n%5]}px)`;n++;e.append(i)}}
  ready=true;enter('title');netInit();fromLink();addEventListener('hashchange',()=>{if(['title','mp','md'].includes(G.s))fromLink()})}
 /* 카메라가 새 창을 열어도 칩이 서로 어긋나지 않게 맞춰요 */
-addEventListener('storage',e=>{if(e.key=='casino-chips'&&G.s!='mt'&&Number.isFinite(+e.newValue)&&!G.busy){bal=floor(+e.newValue);if(ready)sync()}if(e.key=='casino-qr'){try{QS={...QS,...JSON.parse(e.newValue)}}catch{}}});
+addEventListener('storage',e=>{if(e.key=='casino-chips'&&G.s!='mt'&&Number.isFinite(+e.newValue)&&!G.busy){bal=floor(+e.newValue);if(ready)sync()}if(e.key=='casino-debt'&&G.s!='mt'){loadDebt();if(ready)sync()}if(e.key=='casino-bank'){loadB();if(ready&&G.s=='bk')bankUI()}if(e.key=='casino-qr'){try{QS={...QS,...JSON.parse(e.newValue)}}catch{}}});
 const scaled=(S,k)=>({f:S.f,w:S.w*k,h:S.h*k,ox:S.ox*k,oy:S.oy*k});
 requestAnimationFrame(tick);boot();
 </script>
