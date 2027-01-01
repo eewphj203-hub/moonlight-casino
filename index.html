@@ -135,7 +135,7 @@ h1 i{display:inline-block;font-style:normal}
 </style>
 <div id="bk" class="scr"><button id="bkb">나가기</button>
  <div id="bl" class="card"><p id="bv"></p><p id="bpi"></p><div id="btr" aria-hidden="true"><div id="bbar"></div></div><p id="bnx"></p></div>
- <div id="br" class="card"><h2>은행 금고</h2><p id="bmy"></p><p id="bin"></p><p id="bout"></p><button id="bi0" class="bb" style="left:39px;top:272px">100개</button><button id="bi1" class="bb" style="left:237px;top:272px">1,000개</button><button id="bi2" class="bb" style="left:435px;top:272px">절반</button><button id="bi3" class="bb" style="left:633px;top:272px">전부</button><button id="bo0" class="bb" style="left:39px;top:492px">100개</button><button id="bo1" class="bb" style="left:237px;top:492px">1,000개</button><button id="bo2" class="bb" style="left:435px;top:492px">절반</button><button id="bo3" class="bb" style="left:633px;top:492px">전부</button><p id="bsay" role="status"></p><p id="bno">켜 두면 1분마다 원금의 1%가 이자로 붙어요.</p></div></div>
+ <div id="br" class="card"><h2>은행 금고</h2><p id="bmy"></p><p id="bin"></p><p id="bout"></p><button id="bi0" class="bb" style="left:39px;top:272px">100개</button><button id="bi1" class="bb" style="left:237px;top:272px">1,000개</button><button id="bi2" class="bb" style="left:435px;top:272px">절반</button><button id="bi3" class="bb" style="left:633px;top:272px">전부</button><button id="bo0" class="bb" style="left:39px;top:492px">100개</button><button id="bo1" class="bb" style="left:237px;top:492px">1,000개</button><button id="bo2" class="bb" style="left:435px;top:492px">절반</button><button id="bo3" class="bb" style="left:633px;top:492px">전부</button><p id="bsay" role="status"></p><p id="bno">켜 두면 1분마다 원금의 10%가 이자로 붙어요.</p></div></div>
 <div id="md" class="scr"><button id="mdb">나가기</button><div id="mdt" class="card"><h2>무엇을 할까요?</h2></div>
  <button id="md_bj" class="md"><b>블랙잭</b><i>21에 가까우면 이겨요</i></button><button id="md_ip" class="md"><b>인디언 포커</b><i>내 카드만 안 보여요</i></button><button id="md_rc" class="md"><b>동물 경마</b><i>1등 할 동물에 걸어요</i></button>
  <button id="mdc">방 코드 넣기</button></div>
@@ -399,8 +399,8 @@ function refill(){bal=START;save();MP.pick=0;RL.bets.clear();BJ.bet=0;chipsOnBoa
 /* ---------- 빚과 은행 금고 ----------
    빚: 인디언 포커에서 칩이 모자라면 사채로 걸 수 있어요. 지면 칩 1,000개는 남지만, 모자란 만큼 빚이 돼요.
    빚이 있는 동안 1,000개를 넘는 칩은 모두 빚을 갚는 데 먼저 써요.
-   금고: 1,000개를 넘는 칩만 넣을 수 있고, 화면을 켜 둔 동안 1분마다 원금의 1%가 이자로 붙어요. 이자는 1/100개까지 세요. */
-const MIN=60000,num=(v,d=0)=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):d;
+   금고: 1,000개를 넘는 칩만 넣을 수 있고, 화면을 켜 둔 동안 1분마다 원금의 10%가 이자로 붙어요. 이자는 1/100개까지 세요. */
+const MIN=60000,RATE=10,num=(v,d=0)=>Number.isFinite(+v)&&+v>=0?Math.floor(+v):d;
 let debt=0;const B={p:0,i:0,ms:0,t:0};
 const loadDebt=()=>{try{debt=num(localStorage.getItem('casino-debt'))}catch{}},loadB=()=>{try{const o=JSON.parse(localStorage.getItem('casino-bank')||'null');if(o)for(const k in B)B[k]=num(o[k])}catch{}};
 const saveB=()=>{try{localStorage.setItem('casino-bank',JSON.stringify(B))}catch{}},vault=()=>B.p+floor(B.i/100);
@@ -413,10 +413,10 @@ function settle(got,cost){bal+=got-cost;let lent=0;if(bal<0){lent=-bal;debt+=len
 /* 가진 칩 칸 아래에 작게: 지금 쓰고 있는 사채나 갚을 빚 */
 function owe(){const lent=G.s=='mt'&&MP.st?.m=='ip'&&MP.bet?max(0,myStake()-bal):0,s=lent?`사채 ${fmt(lent)}개`:debt?`빚 ${fmt(debt)}개`:'';$('owe').textContent=s;$('bank').classList.toggle('debt',!!s);$('vamt').textContent=fmt(vault())+'개'}
 /* 이자 시계: 여러 창을 켜도 한 번만 세고, 화면을 꺼 둔 시간은 세지 않아요 */
-function bankTick(){if(document.hidden)return;loadB();const now=Date.now(),d=now-B.t;B.t=now;let up=0;if(!B.p)B.ms=0;else if(d>0&&d<5000){B.ms+=d;while(B.ms>=MIN){B.ms-=MIN;B.i+=B.p;up=B.p}}if(B.p||up)saveB();if(up&&G.s=='bk'){SFX.coin();G.pulse=1;bankSay(`이자 ${(up/100).toLocaleString('ko-KR')}개가 들어왔어요!`)}if(G.s=='bk')bankUI();else if(G.s=='title')$('vamt').textContent=fmt(vault())+'개'}
+function bankTick(){if(document.hidden)return;loadB();const now=Date.now(),d=now-B.t;B.t=now;let up=0;if(!B.p)B.ms=0;else if(d>0&&d<5000){B.ms+=d;while(B.ms>=MIN){B.ms-=MIN;up=B.p*RATE;B.i+=up}}if(B.p||up)saveB();if(up&&G.s=='bk'){SFX.coin();G.pulse=1;bankSay(`이자 ${(up/100).toLocaleString('ko-KR')}개가 들어왔어요!`)}if(G.s=='bk')bankUI();else if(G.s=='title')$('vamt').textContent=fmt(vault())+'개'}
 const BOPT=[()=>100,()=>1000,n=>floor(n/2),n=>n],bankSay=s=>{$('bsay').textContent=s};
 function bankUI(){const can=max(0,bal-START),v=vault(),left=Math.ceil((MIN-B.ms)/1000);$('bv').textContent=fmt(v)+'개';$('bv').style.fontSize=min(84,Math.floor(880/(fmt(v).length+2)))+'px';$('bpi').textContent=`원금 ${fmt(B.p)}개 · 이자 ${fmt(floor(B.i/100))}개`;
- $('bnx').textContent=B.p?`${left}초 뒤에 +${(B.p/100).toLocaleString('ko-KR')}개`:'칩을 넣으면 이자가 붙어요';$('bbar').style.width=(B.p?B.ms/MIN*100:0)+'%';
+ $('bnx').textContent=B.p?`${left}초 뒤에 +${(B.p*RATE/100).toLocaleString('ko-KR')}개`:'칩을 넣으면 이자가 붙어요';$('bbar').style.width=(B.p?B.ms/MIN*100:0)+'%';
  $('bmy').textContent=`내 칩 ${fmt(bal)}개`+(debt?` · 빚 ${fmt(debt)}개`:'');$('bin').textContent=`넣기 (${fmt(can)}개까지)`;$('bout').textContent=`찾기 (${fmt(v)}개까지)`;
  for(let i=0;i<4;i++){const a=BOPT[i](can),b=BOPT[i](v);$('bi'+i).disabled=a<1||a>can;$('bo'+i).disabled=b<1||b>v}}
 function bankPut(i){loadB();const can=max(0,bal-START),n=BOPT[i](can);if(n<1||n>can)return;if(!B.p){B.ms=0;B.t=Date.now()}bal-=n;B.p+=n;save();saveB();SFX.chip();bankSay(`${fmt(n)}개를 금고에 넣었어요`);bankUI()}
