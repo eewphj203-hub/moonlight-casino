@@ -158,7 +158,7 @@ h1 i{display:inline-block;font-style:normal}
  <p id="steps">1. 한 명이 방을 만들어요.
 2. 친구가 QR을 찍거나 코드를 넣어요.
 3. 2명부터 4명까지 함께 겨뤄요!</p></div>
- <div id="kcard" class="card"><h2>방 코드 넣기</h2><p id="mnote" role="status"></p><div id="boxes" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="keys"><button class="net" data-k="1" style="left:0px;top:0px">1</button><button class="net" data-k="2" style="left:186px;top:0px">2</button><button class="net" data-k="3" style="left:372px;top:0px">3</button><button class="net" data-k="4" style="left:0px;top:100px">4</button><button class="net" data-k="5" style="left:186px;top:100px">5</button><button class="net" data-k="6" style="left:372px;top:100px">6</button><button class="net" data-k="7" style="left:0px;top:200px">7</button><button class="net" data-k="8" style="left:186px;top:200px">8</button><button class="net" data-k="9" style="left:372px;top:200px">9</button><button class="net" data-k="x" style="left:0px;top:300px" aria-label="숫자 지우기">←</button><button class="net" data-k="0" style="left:186px;top:300px">0</button></div><button id="enterRoom">들어가기</button></div>
+ <div id="kcard" class="card"><h2>방 코드 넣기</h2><p id="mnote" role="status"></p><div id="boxes" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="keys"><button class="net" data-k="1" style="left:0px;top:0px">1</button><button class="net" data-k="2" style="left:186px;top:0px">2</button><button class="net" data-k="3" style="left:372px;top:0px">3</button><button class="net" data-k="4" style="left:0px;top:100px">4</button><button class="net" data-k="5" style="left:186px;top:100px">5</button><button class="net" data-k="6" style="left:372px;top:100px">6</button><button class="net" data-k="7" style="left:0px;top:200px">7</button><button class="net" data-k="8" style="left:186px;top:200px">8</button><button class="net" data-k="9" style="left:372px;top:200px">9</button><button class="net" data-k="x" style="left:0px;top:300px" aria-label="숫자 지우기">←</button><button class="net" data-k="0" style="left:186px;top:300px">0</button></div><button id="enterRoom"></button></div>
 </div>
 
 <style>
@@ -511,13 +511,13 @@ function pub(){if(!MP.net)return;const t={v:1,code:MP.code,nick:MP.nick,chips:ba
 const PRE='dalbit-casino-r8-',LIB=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],RELAY=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const loadPeer=async()=>{for(const u of LIB){if(window.Peer)return true;await new Promise(r=>{const s=document.createElement('script');s.src=u;s.onload=s.onerror=r;setTimeout(r,8000);document.head.append(s)})}return!!window.Peer};
 /* 중계 서버 하나와 이야기하는 아주 작은 MQTT 3.1.1 */
-function relay(url,topic,got,ready){const te=new TextEncoder(),td=new TextDecoder(),str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};let ws=null,live=false,dead=false,buf=new Uint8Array(0),again=0;
+function relay(url,topic,got,ready){const te=new TextEncoder(),td=new TextDecoder(),str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};let ws=null,live=false,dead=false,buf=new Uint8Array(0),again=0,heard=Date.now();
  const put=(h,b)=>{const n=[];let l=b.length;do{let d=l%128;l=l>>7;if(l)d|=128;n.push(d)}while(l);try{ws.send(new Uint8Array([h,...n,...b]))}catch{}};
  const read=()=>{for(;;){let i=1,l=0,k=0,d;do{if(i>=buf.length)return;d=buf[i++];l+=(d&127)<<k;k+=7}while(d&128&&k<28);if(l>2e5)return ws.close();if(buf.length<i+l)return;const h=buf[0]>>4,b=buf.slice(i,i+l),q=buf[0]>>1&3;buf=buf.slice(i+l);
-  if(h==2){if(b[1])return ws.close();put(0x82,[0,1,...str(topic),0])}else if(h==9){if(b[2]==128)return ws.close();live=true;ready()}else if(h==3){const n=b[0]<<8|b[1];got(td.decode(b.slice(2+n+(q?2:0))))}}};
- const open=()=>{if(dead)return;buf=new Uint8Array(0);try{ws=new WebSocket(url,'mqtt')}catch{return}ws.binaryType='arraybuffer';const w=ws;ws.onopen=()=>put(0x10,[...str('MQTT'),4,2,0,30,...str('dalbit'+rand(4294967296).toString(36)+rand(4294967296).toString(36))]);ws.onmessage=e=>{if(w!=ws||typeof e.data=='string')return;const a=new Uint8Array(e.data),n=new Uint8Array(buf.length+a.length);n.set(buf);n.set(a,buf.length);buf=n;read()};ws.onclose=()=>{if(w!=ws)return;live=false;if(!dead)setTimeout(open,min(15000,1500*++again))}};
- const iv=setInterval(()=>live&&put(0xc0,[]),12000);open();
- return{up:()=>live,send:s=>live&&put(0x30,[...str(topic),...te.encode(s)]),shut(){dead=true;clearInterval(iv);live=false;try{ws?.close()}catch{}}}}
+  if(h==2){if(b[1])return ws.close();put(0x82,[0,1,...str(topic),0])}else if(h==9){if(b[2]==128)return ws.close();live=true;again=0;ready()}else if(h==3){const n=b[0]<<8|b[1];got(td.decode(b.slice(2+n+(q?2:0))))}}};
+ const open=()=>{if(dead)return;buf=new Uint8Array(0);try{ws=new WebSocket(url,'mqtt')}catch{return}ws.binaryType='arraybuffer';const w=ws;ws.onopen=()=>put(0x10,[...str('MQTT'),4,2,0,30,...str('dalbit'+rand(4294967296).toString(36)+rand(4294967296).toString(36))]);ws.onmessage=e=>{if(w!=ws||typeof e.data=='string')return;heard=Date.now();const a=new Uint8Array(e.data),n=new Uint8Array(buf.length+a.length);n.set(buf);n.set(a,buf.length);buf=n;read()};ws.onclose=()=>{if(w!=ws)return;live=false;if(!dead)setTimeout(()=>{if(w==ws)open()},min(15000,1500*++again))}},wake=()=>{if(dead)return;const o=ws;ws=null;live=false;again=0;heard=Date.now();try{o?.close()}catch{}open()};
+ const iv=setInterval(()=>{if(live&&Date.now()-heard>30000)wake();else if(live)put(0xc0,[])},12000);open();
+ return{wake,up:()=>live,send:s=>live&&put(0x30,[...str(topic),...te.encode(s)]),shut(){dead=true;clearInterval(iv);live=false;try{ws?.close()}catch{}}}}
 const relayOk=()=>new Promise(ok=>{const rs=[],end=v=>{rs.forEach(r=>r.shut());ok(v)};for(const u of RELAY)rs.push(relay(u,'dalbit-casino/v7/hello',()=>{},()=>end(true)));rs.push(nostr('dalbit-casino/v7/hello',()=>{},()=>end(true)));setTimeout(()=>end(false),7000)});
 /* 셋째 길: 누구나 쓰는 Nostr 중계. 웹과 같은 443번 문으로만 다녀서 막히는 일이 적어요.
    여기서는 소식마다 서명이 있어야 해서, 한 번 쓰고 버리는 열쇠로 BIP340 서명을 해요. */
@@ -535,10 +535,10 @@ const KIND=21337;let evKey=null;
 /* 같은 소식은 서명을 한 번만 하고 네 곳에 같이 보내요 */
 async function signed(topic,content){evKey=evKey||EC.key();const e={pubkey:evKey.x,created_at:Math.floor(Date.now()/1000),kind:KIND,tags:[['x',topic]],content};e.id=await EC.hash(JSON.stringify([0,e.pubkey,e.created_at,e.kind,e.tags,e.content]));e.sig=await EC.sign(e.id,evKey);return JSON.stringify(['EVENT',e])}
 function nostr(topic,got,ready){let dead=false,no=0,tail=Promise.resolve();const seen=new Set(),ws=new Map();
- const open=(u,again)=>{if(dead)return;let w;try{w=new WebSocket(u)}catch{return}w.onopen=()=>{w.send(JSON.stringify(['REQ','r',{kinds:[KIND],'#x':[topic]}]))};w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m[0]=='EOSE'){if(!w.live){w.live=true;again=0;ready()}}else if(m[0]=='EVENT'&&typeof m[2]?.content=='string'&&!seen.has(m[2].id)){seen.add(m[2].id);if(seen.size>400)seen.delete(seen.values().next().value);got(m[2].content)}};w.onclose=()=>{w.live=false;if(!dead)setTimeout(()=>open(u,again+1),Math.min(20000,2000*(again+1)))};ws.set(u,w)};
+ const open=(u,again)=>{if(dead)return;let w;try{w=new WebSocket(u)}catch{return}w.onopen=()=>{w.send(JSON.stringify(['REQ','r',{kinds:[KIND],'#x':[topic]}]))};w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m[0]=='EOSE'){if(!w.live){w.live=true;again=0;ready()}}else if(m[0]=='EVENT'&&typeof m[2]?.content=='string'&&!seen.has(m[2].id)){seen.add(m[2].id);if(seen.size>400)seen.delete(seen.values().next().value);got(m[2].content)}};w.onclose=()=>{w.live=false;if(!dead)setTimeout(()=>{if(ws.get(u)==w)open(u,again+1)},Math.min(20000,2000*(again+1)))};ws.set(u,w)};
  NOSTR.forEach(u=>open(u,0));const live=()=>[...ws.values()].filter(w=>w.live&&w.readyState==1);
- return{slow:true,up:()=>live().length>0,send(s){const n=++no;tail=tail.then(async()=>{/* 밀린 소식은 건너뛰고 가장 새것만 */if(n<no||!live().length)return;const t=await signed(topic,s);for(const w of live())try{w.send(t)}catch{}}).catch(()=>{});return tail},shut(){dead=true;tail.then(()=>{for(const w of ws.values())try{w.close()}catch{}})}}}
-function makeNet(){const newId=()=>'p'+rand(4294967296).toString(36)+rand(4294967296).toString(36);let id=newId();const mine={peer:id,sameTab:true,isMe:true,kind:'viewer',presence:{}},far=new Map(),links=new Set(),fs=[],cs=[];let peer=null,snap=[mine],rel=[],no=0,hosting=false;
+ return{slow:true,wake(){if(dead)return;for(const[u,w]of[...ws]){open(u,0);try{w.close()}catch{}}},up:()=>live().length>0,send(s){const n=++no;tail=tail.then(async()=>{/* 밀린 소식은 건너뛰고 가장 새것만 */if(n<no||!live().length)return;const t=await signed(topic,s);for(const w of live())try{w.send(t)}catch{}}).catch(()=>{});return tail},shut(){dead=true;tail.then(()=>{for(const w of ws.values())try{w.close()}catch{}})}}}
+function makeNet(){const newId=()=>'p'+rand(4294967296).toString(36)+rand(4294967296).toString(36);let id=newId();const mine={peer:id,sameTab:true,isMe:true,kind:'viewer',presence:{}},far=new Map(),links=new Set(),fs=[],cs=[];let peer=null,snap=[mine],rel=[],no=0,hosting=false,self,goal='',pok=false,tryAt=0,bootAt=0,tickAt=Date.now(),hidAt=0;
  const fire=()=>{snap=[mine,...far.values()];for(const f of fs)f()},pack=()=>JSON.stringify({id,n:no,p:mine.presence}),send=l=>{if(l.open)try{l.send(pack())}catch{}};
  /* 직접 이은 길이 모두에게 잘 통하면 중계 서버로는 보내지 않아요 */
  const direct=()=>far.size>0&&[...far.keys()].every(k=>[...links].some(l=>l.open&&l.who==k&&Date.now()-l.at<4000));
@@ -548,24 +548,29 @@ function makeNet(){const newId=()=>'p'+rand(4294967296).toString(36)+rand(429496
  /* 두 길로 같은 소식이 올 수 있어서, 번호가 더 옛것이면 버려요 */
  const got=(d,l,fast)=>{let m;if(typeof d!='string'||d.length>6000)return;try{m=JSON.parse(d)}catch{return}if(typeof m?.id!='string'||m.id.length>40||m.id==id)return;if(m.bye===1){const o=far.get(m.id);if(o){far.set(m.id,{...o,presence:{},n:Infinity});fire()}return}if(!Number.isInteger(m.n)||!m.p||typeof m.p!='object'||(!hosting&&!far.has(m.id)&&!m.p.t?.host))return;if(l){l.who=m.id;l.at=Date.now()}const o=far.get(m.id);if(o){if(fast)o.fast=Date.now();if(m.n<o.n)return;o.seen=Date.now();if(m.n==o.n)return}else if(far.size>7)return;far.set(m.id,{peer:m.id,sameTab:false,isMe:false,kind:'viewer',presence:m.p,n:m.n,seen:Date.now(),fast:fast?Date.now():o?.fast});fire();if(!o)all()};
  const wire=l=>{links.add(l);l.on('open',()=>send(l));l.on('data',d=>got(d,l));const bye=()=>{links.delete(l);if(l.who&&!rel.some(r=>r.up())&&![...links].some(x=>x.who==l.who)&&far.delete(l.who))fire()};l.on('close',bye);l.on('error',bye)};
- setInterval(()=>{if(!peer&&!rel.length)return;beat++;all(true);const n=Date.now();let c=false;for(const[k,p]of far)if(n-p.seen>10000){far.delete(k);c=true}if(c)fire();if(peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch{}},1500);
+ setInterval(()=>{if(!peer&&!rel.length)return;beat++;all(true);const n=Date.now();let c=false;if(n-tickAt>5000)wake();tickAt=n;for(const[k,p]of far)if(n-p.seen>10000){far.delete(k);c=true}if(c)fire();if(peer){if(peer.destroyed){if(n-bootAt>5000)boot(self,goal)}else if(peer.disconnected)try{peer.reconnect()}catch{}
+  else if(goal&&pok&&n-tryAt>5000&&![...far.values()].some(o=>n-o.seen<4000)){tryAt=n;for(const l of[...links])if(!l.open)links.delete(l);try{wire(peer.connect(goal,{reliable:true}))}catch{}}}},1500);
+ /* 다른 앱에 다녀오면 통신선이 끊겨 있어요. 돌아오자마자 모두 새로 이어요 */
+ const wake=()=>{if(!rel.length&&!peer)return;tickAt=Date.now();for(const o of far.values())if(o.n!==Infinity)o.seen=tickAt;for(const r of rel)r.wake();if(peer&&!peer.destroyed&&!peer.disconnected)try{peer.disconnect?.()}catch{}};
+ addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>3000)wake()});addEventListener('online',wake);
  const bye=()=>{const m=JSON.stringify({id,bye:1});for(const l of links)if(l.open)try{l.send(m)}catch{}for(const r of rel)r.send(m)};addEventListener('pagehide',bye);addEventListener('pageshow',e=>e.persisted&&location.reload());
- const shut=()=>{bye();for(const l of links)try{l.close()}catch{}links.clear();far.clear();for(const r of rel)r.shut();rel=[];try{peer?.destroy()}catch{}peer=null;fire()};
+ const shut=()=>{bye();for(const l of links)try{l.close()}catch{}links.clear();far.clear();for(const r of rel)r.shut();rel=[];try{peer?.destroy()}catch{}peer=null;goal='';pok=false;fire()};
  const until=(f,ms)=>new Promise(ok=>{const t=Date.now(),iv=setInterval(()=>{const v=f();if(v||Date.now()-t>ms){clearInterval(iv);ok(v)}},60)}),up=()=>rel.some(r=>r.up());
  const relays=c=>{const tp='dalbit-casino/v7/'+c,rdy=()=>all();rel=[...RELAY.map(u=>relay(u,tp,d=>got(d,null,true),rdy)),nostr(tp,d=>got(d,null),rdy)]};
- const boot=(pid,to)=>{const o={r:window.Peer?'':'fail',miss:false};if(o.r)return o;let p;try{p=peer=new Peer(pid,{debug:0})}catch{o.r='fail';return o}p.on('open',()=>{if(!o.r&&to)wire(p.connect(to,{reliable:true}));o.r='ok'});p.on('connection',wire);p.on('error',e=>{if(e.type=='peer-unavailable')o.miss=true;else if(!o.r)o.r=e.type=='unavailable-id'?'taken':'fail'});return o};
+ const boot=(pid,to)=>{self=pid;goal=to||'';bootAt=tryAt=Date.now();pok=false;const o={r:window.Peer?'':'fail',miss:false};if(o.r)return o;let p;try{p=peer=new Peer(pid,{debug:0})}catch{o.r='fail';return o}p.on('open',()=>{if(p!=peer)return;pok=true;if(!o.r&&to)wire(p.connect(to,{reliable:true}));o.r='ok'});p.on('connection',wire);p.on('error',e=>{if(e.type=='peer-unavailable')o.miss=true;else if(!o.r)o.r=e.type=='unavailable-id'?'taken':'fail'});return o};
  /* 방에 들어갈 때마다 새 번호표를 받아요 */
  const reset=()=>{shut();mine.peer=id=newId()};
  return{peers:()=>snap,presence:async p=>{const n={...mine.presence,...JSON.parse(JSON.stringify(p))};for(const k in n)if(n[k]===null)delete n[k];mine.presence=n;no++;all();setTimeout(fire)},onPeers:f=>{fs.push(f);f()},onConnection:f=>{cs.push(f);f(true)},shut,
   /* 방 열기: 두 길 가운데 하나라도 열리면 돼요 */
   host:async c=>{reset();hosting=true;relays(c);const b=boot(PRE+c);await until(()=>b.r,6000);if(b.r=='taken')return'taken';if(b.r=='ok'){await until(up,2500);return'ok'}if(!await until(up,8000))return'fail';await until(()=>far.size,2000);return folks(c).some(p=>p.presence.t.host)?'taken':'ok'},
-  /* 'ok' 만남, 'none' 그런 방 없음, 'fail' 연결 안 됨 */
-  seek:async c=>{reset();hosting=false;relays(c);const b=boot(undefined,PRE+c),t0=Date.now();let since=0;const r=await until(()=>{if(folks(c).some(p=>p.presence.t.host))return'ok';if(up())since=since||Date.now();const heard=since&&Date.now()-since>4500;if(b.miss&&(heard||Date.now()-t0>8000))return'none';if(b.r=='fail'&&heard&&Date.now()-since>5000)return'none'},16000);if(r!='ok')shut();return r||'fail'}}}
+  /* 'ok' 만남, 'none' 오래 찾아도 없음, 'fail' 연결 안 됨, 'stop' 그만 찾기. 방장이 잠깐 자리를 비웠을 수 있어서 2분 동안 찾아요 */
+  seek:async(c,stop,tell)=>{reset();hosting=false;const me=id;relays(c);boot(undefined,PRE+c);const t0=Date.now();let ever=false;const r=await until(()=>{if(id!=me||stop())return'stop';if(folks(c).some(p=>p.presence.t.host))return'ok';ever=ever||pok||up();const t=Date.now()-t0;if(!ever&&t>16000)return'fail';tell(t)},120000);if(r!='ok'&&id==me)shut();return r||'none'}}}
 async function netInit(){MP.state='wait';lobby();if(!await loadPeer()&&!await relayOk()){MP.state='none';lobby();return}const c=MP.net=makeNet();c.onConnection(()=>{MP.state='ok';lobby()});c.onPeers(mpSync)}
 const HERE=()=>location.origin+location.pathname;
 /* 친구가 찍거나 눌러서 바로 들어오는 주소: 이 주소 뒤에 #r-1234 */
-function fromLink(){const m=/^#r-(\d{4})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.href.split('#')[0]);enter('mp');MP.typed=m[1];lobby();const go=()=>MP.state=='ok'?joinRoom():MP.state=='wait'&&setTimeout(go,200);go()}
-function invite(){try{qrDraw($('qrc'),HERE()+'#r-'+MP.code);$('qrc').style.display=''}catch{$('qrc').style.display='none'}$('qh').textContent='방 코드 '+MP.code;$('qt').textContent=inv(1);$('qrbox').hidden=false}
+async function fresh(tail){if(!/^https?:$/.test(location.protocol))return false;try{const v=await Promise.race([fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(o=>o.v),new Promise(r=>setTimeout(r,2500))]);if(typeof v!='string'||!/^[0-9a-f]{8}$/.test(v)||v==VER||location.search.includes(v))return false;saveB();location.replace(HERE()+'?v='+v+tail);return true}catch{return false}}
+function fromLink(){const n=/^#n-(bj|ip|rc)$/.exec(location.hash);if(n){history.replaceState(null,'',location.href.split('#')[0]);MP.mode=n[1];enter('mp');const go=()=>{if(G.s=='mp'&&!MP.finding)MP.state=='ok'?makeRoom():MP.state=='wait'&&setTimeout(go,200)};return go()}const m=/^#r-(\d{4})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.href.split('#')[0]);enter('mp');MP.typed=m[1];lobby();const go=()=>MP.state=='ok'?joinRoom():MP.state=='wait'&&setTimeout(go,200);go()}
+function invite(){try{qrDraw($('qrc'),HERE()+'?v='+VER+'#r-'+MP.code);$('qrc').style.display=''}catch{$('qrc').style.display='none'}$('qh').textContent='방 코드 '+MP.code;$('qt').textContent=inv(1);$('qrbox').hidden=false}
 setTimeout(()=>{if(MP.state=='wait'){MP.slow=true;lobby()}},12000);
 
 /* ---------- 친구 대결 모드: 인디언 포커와 동물 경마 ----------
@@ -762,13 +767,15 @@ async function paintModes(one){SP.head=[];for(let i=0;i<6;i++){SP.head.push(one(
 
 /* 첫 화면: 이름, 방 만들기, 코드 넣기 */
 function note(s,bad){$('mnote').textContent=s;$('mnote').classList.toggle('bad',!!bad)}
-function lobby(s){if(G.s!='mp')return;const ok=MP.state=='ok';$('kcard').classList.toggle('off',!ok);$('bigRoom').disabled=!ok||!!MP.finding;$('nick').textContent=MP.nick;$('mname').textContent=MODES[MP.mode];for(const b of document.querySelectorAll('#mp .net'))b.disabled=!ok||MP.finding;$('enterRoom').disabled=!ok||MP.finding||MP.typed.length!=4;
+function lobby(s){if(G.s!='mp')return;const ok=MP.state=='ok';$('kcard').classList.toggle('off',!ok);$('bigRoom').disabled=!ok||!!MP.finding;$('nick').textContent=MP.nick;$('mname').textContent=MODES[MP.mode];for(const b of document.querySelectorAll('#mp .net'))b.disabled=!ok||MP.finding;$('enterRoom').disabled=!MP.seek&&(!ok||MP.finding||MP.typed.length!=4);label('enterRoom',MP.seek?'그만':'들어가기');
  document.querySelectorAll('#boxes i').forEach((e,i)=>e.textContent=MP.typed[i]||'');
  if(s)note(s,1);else if(ok)note('친구가 알려 준 숫자 네 개를 눌러요');else if(MP.state=='none')note('연결 도구를 불러오지 못했어요.\n인터넷을 확인하고 새로 고쳐요.',1);else note('연결 도구를 불러오고 있어요…')}
-function sit(code,host){MP.gm='';MP.say='';MP.want=null;Object.assign(MP,{code,host,pick:0,bet:null,mv:null,st:null,rk:'',done:'',lost:0,w:0,l:0,typed:'',finding:false,me:myPeer(),hp:null});MP.cards.clear();enter('mt');pub();mpSync()}
-async function makeRoom(){if(MP.finding)return;MP.finding=true;lobby('방을 만들고 있어요…');let c,r;for(let i=0;i<6;i++){c=String(1000+rand(9000));r=await MP.net.host(c);if(r!='taken')break}MP.finding=false;if(G.s!='mp')return MP.net.shut();if(r!='ok')return lobby('방을 못 만들었어요. 인터넷을 확인해요');
+function sit(code,host){MP.gm='';MP.say='';MP.want=null;Object.assign(MP,{code,host,pick:0,bet:null,mv:null,st:null,rk:'',done:'',lost:0,away:false,w:0,l:0,typed:'',finding:false,me:myPeer(),hp:null});MP.cards.clear();enter('mt');pub();mpSync()}
+async function makeRoom(){if(MP.finding)return;MP.finding=true;lobby('방을 만들고 있어요…');if(await fresh('#n-'+MP.mode))return;if(G.s!='mp'){MP.finding=false;return}let c,r;for(let i=0;i<6;i++){c=String(1000+rand(9000));r=await MP.net.host(c);if(r!='taken')break}MP.finding=false;if(G.s!='mp')return MP.net.shut();if(r!='ok')return lobby('방을 못 만들었어요. 인터넷을 확인해요');
  HO={m:MP.mode,g:c+'-'+rand(1e9),r:1,ph:'bet',seats:[],stake:0,end:0,next:0,plan:[],view:null};GAMES[HO.m].round();HO.view=viewOf(Date.now());sit(c,true);HO.iv=setInterval(hostTick,100);hostTick();invite()}
-async function joinRoom(){if(MP.finding)return;const c=MP.typed;MP.finding=true;lobby('방을 찾고 있어요…');const r=await MP.net.seek(c);MP.finding=false;if(G.s!='mp')return MP.net.shut();const bad=m=>{MP.typed='';SFX.lose();MP.net.shut();lobby(m)};if(r=='none')return bad('그 코드의 방이 없어요. 다시 확인해요');if(r!='ok')return bad('연결이 안 돼요. 인터넷을 확인하고 다시 해요');
+async function joinRoom(){if(MP.seek){MP.seek=false;return}if(MP.finding)return;const c=MP.typed;MP.finding=true;lobby('방을 찾고 있어요…');if(await fresh('#r-'+c))return;if(G.s!='mp'){MP.finding=false;return}MP.seek=true;let long=false;lobby('방을 찾고 있어요…');
+ const no=MP.seekNo=(MP.seekNo||0)+1,r=await MP.net.seek(c,()=>no!=MP.seekNo||!MP.seek||G.s!='mp',t=>{if(!long&&t>6000){long=true;lobby('친구가 방 화면을 켜면 바로 들어가요')}});if(no!=MP.seekNo)return;MP.seek=MP.finding=false;if(G.s!='mp')return;if(r=='stop'){MP.typed='';return lobby()}
+ const bad=m=>{MP.typed='';SFX.lose();MP.net.shut();lobby(m)};if(r=='none')return bad('그 코드의 방이 없어요. 코드를 다시 확인해요');if(r!='ok')return bad('연결이 안 돼요. 인터넷을 확인하고 다시 해요');
  if(folks(c).find(p=>p.presence.t.host).presence.t.st?.s?.length>=MAX)return bad('그 방은 벌써 네 명이 놀고 있어요');sit(c,false)}
 function leaveRoom(){if(HO){clearInterval(HO.iv);HO=null}MP.net?.presence({t:null}).catch(()=>{});{const n=MP.net;setTimeout(()=>{if(!MP.code&&!MP.finding)n?.shut()},400)}MP.code='';MP.st=null;MP.host=false;MP.cards.clear()}
 function closeRoom(s){leaveRoom();enter('mp');lobby(s)}
@@ -782,7 +789,8 @@ const viewOf=now=>({...GAMES[HO.m].view(),m:HO.m,by:HO.by||'',g:HO.g,r:HO.r,ph:H
 function take(){const c=HO.shoe.splice(rand(HO.shoe.length),1)[0];return c.r*4+c.s}
 /* 진 사람들 칩을 1등끼리 똑같이 나눠요. 딱 안 떨어지면 남은 칩은 앞자리부터 하나씩 */
 function share(a,b){const pw=a.map(s=>s.out?-1:power(s.h)),t=max(...pw),n=pw.filter(p=>p==t).length,pot=b*(a.length-n),q=Math.floor(pot/n);let r=pot%n;a.forEach((s,i)=>s.w=pw[i]<t?-b:q+(r-->0?1:0))}
-function hostTick(){if(!HO)return;const now=Date.now(),ps=new Map(folks(MP.code).map(p=>[p.peer,p.presence.t])),gone=s=>now-s.seen>grace(s.p);
+function hostTick(){if(!HO)return;const now=Date.now();{const gap=now-(HO.tk||now);HO.tk=now;if(gap>3000){if(HO.end)HO.end+=gap;if(HO.next)HO.next+=gap;for(const s of HO.seats){s.seen+=gap;if(s.next)s.next+=gap}}}
+ const ps=new Map(folks(MP.code).map(p=>[p.peer,p.presence.t])),gone=s=>now-s.seen>grace(s.p);
  for(const s of HO.seats){const t=ps.get(s.p);if(t){s.t=t;s.seen=now}}
  const mine=o=>o&&typeof o=='object'&&o.g===HO.g&&o.r===HO.r;
  if(HO.ph=='bet'){HO.seats=HO.seats.filter(s=>!gone(s));
@@ -804,7 +812,7 @@ function hostTick(){if(!HO)return;const now=Date.now(),ps=new Map(folks(MP.code)
 const okCards=a=>Array.isArray(a)&&a.length<13&&a.every(n=>isNum(n,0,51));
 const okSt=s=>s&&typeof s.g=='string'&&isNum(s.r,1,1e6)&&['bet','deal','play','run','show','end'].includes(s.ph)&&MODES[s.m]&&typeof s.by=='string'&&s.by.length<8&&isNum(s.b,0,1e12)&&Array.isArray(s.s)&&s.s.length<=MAX&&s.s.every(q=>q&&typeof q.p=='string'&&typeof q.n=='string'&&q.n.length<8&&isNum(q.v,0,1e12)&&okCards(q.h)&&isNum(q.k,0,20)&&(q.w===null||isNum(q.w,-1e13,1e15))&&isNum(q.c,0,1e15))&&okMode(s);
 function mpSync(){if(G.s!='mt'||!MP.net)return;MP.me=myPeer()||MP.me;let st=null;
- if(MP.host)st=HO?.view;else{const hs=folks(MP.code).filter(p=>p.presence.t.host),h=hs.find(p=>p.peer==MP.hp)||(!MP.hp&&hs[0]);if(h){MP.hp=h.peer;MP.lost=0;if(okSt(h.presence.t.st))st=h.presence.t.st}else{MP.lost=MP.lost||Date.now();if(Date.now()-MP.lost>grace(MP.hp))return closeRoom('방을 만든 사람이 나가서 방이 닫혔어요')}}
+ if(MP.host)st=HO?.view;else{const hs=folks(MP.code).filter(p=>p.presence.t.host),h=hs.find(p=>p.peer==MP.hp)||(!MP.hp&&hs[0]);if(h){MP.hp=h.peer;MP.lost=0;if(MP.away){MP.away=false;MP.dirty=true}if(okSt(h.presence.t.st))st=h.presence.t.st}else{MP.lost=MP.lost||Date.now();const left=grace(MP.hp)<2000,t=Date.now()-MP.lost;if(t>(left?1500:120000))return closeRoom('방을 만든 사람이 나가서 방이 닫혔어요');if(!left){if(!MP.away){MP.away=true;$('chg').hidden=true}msg('방 만든 친구를 기다려요…');$('home').disabled=false}}}
  if(!st)return;if(MP.st==st&&!MP.dirty)return;MP.dirty=false;MP.st=st;const rk=st.g+'#'+st.r,q=seat(),o=foe2();
  if(!q&&st.s.length>=MAX)return closeRoom('그 방은 벌써 네 명이 놀고 있어요');
  const A=X[st.m];stage.dataset.m=st.m;if(MP.gm!=st.m){if(MP.gm){$('chg').hidden=true;SFX.pop();const t=(st.by==q?.n?'':st.by+': ')+MODES[st.m]+(st.m=='rc'?'로':MODES[st.m]=='블랙잭'?'으로':'로')+' 바꿨어요!';MP.say=t;setTimeout(()=>{if(MP.say==t){MP.say='';MP.dirty=true;mpSync()}},2400)}MP.gm=MP.mode=st.m;MP.race=null;if(st.m=='bj')turnText('한 장 더','그만','두 배 걸기')}
@@ -828,9 +836,9 @@ function mpSettle(q,st,rk){MP.done=rk;const A=X[st.m],b=st.m=='ip'?myStake():min
  msg(A?A.end(q,st,b,w,top):w>0?top>1?`공동 1등! 칩 ${fmt(w)}개를 나눠 가졌어요`:`${power(q.h)==22?'블랙잭!':'이겼어요!'} 칩 ${fmt(w)}개를 땄어요`:!w?'비겼어요. 칩은 그대로예요':`${pts(q.h)>21?'21을 넘었어요.':'졌어요.'} 칩 ${fmt(b)}개를 잃었어요`);
  if(w>0){mood('s',4);celebrate(w,st.m=='rc'?w/b:1,{x:800,y:600,tx:st.m=='rc'?800:1300,ty:st.m=='rc'?246:st.m=='ip'?440:338,rx:800,ry:560,held:b,big:!A&&power(q.h)==22||w>=b*2})}else w?SFX.lose():SFX.even();pub()}
 /* 상대가 두셋이면 작은 카드로 나란히 앉아요 */
-const inv=n=>`친구가 카메라로 이 QR을 찍으면 바로 들어와요.
+const inv=n=>`친구가 QR을 찍거나, 친구 대결에서 코드를 넣어요.
 
-또는 친구 대결에서 코드를 넣어요.
+코드를 보낸 뒤에는 이 화면으로 꼭 돌아와요!
 
 지금 ${n}명 · 최대 ${MAX}명`;
 const SPOT={2:[590,1010],3:[460,800,1140]};
@@ -1011,9 +1019,9 @@ function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;rot90=h>w*1.1&&
 const press=(i,f)=>$(i).addEventListener('click',()=>{wake();f()});
 function enter(s){bankFlip(false);$('chg').hidden=true;stage.dataset.chg=0;$('qrbox').hidden=true;MP.cards.clear();G.s=s;stage.dataset.s=s;G.fx=[];stopWin();SFX.pop();if(s=='title'){sync();return}turnText('한 장 더','그만','두 배 걸기');stage.dataset.m='';if(s=='mq'||s=='md')return;if(s=='bk'){bankOpen();return}if(s=='mp'){lobby();return}BJ.you=[];BJ.him=[];BJ.bet=0;BJ.phase='bet';RL.bets.clear();mark(null);chipsOnBoard();SL.hot=null;lightRow();fitBet();if(chip>3)chip=1;
  msg({bj:'칩을 걸고 카드를 받아요',rl:'걸고 싶은 칸을 눌러요',sl:'돌리기를 눌러요',mt:'자리에 앉고 있어요…'}[s]);sync()}
-press('g0',()=>enter('bj'));press('g1',()=>enter('rl'));press('g2',()=>enter('sl'));press('qrOut',()=>{$('qrbox').hidden=true;SFX.pop()});press('bigRoom',makeRoom);press('home',()=>{if(G.s=='mq')enter('mp');else if(G.s=='mt'){leaveRoom();enter('mp')}else enter('title')});press('g3',()=>enter('md'));press('vault',()=>enter('bk'));press('inb',bankIn);press('bkb',bankOut);for(let i=0;i<4;i++){press('bi'+i,()=>bankPut(i));press('bo'+i,()=>bankGet(i))}press('mdb',()=>enter('title'));press('mdc',()=>enter('mp'));for(const k in MODES)press('md_'+k,()=>{MP.mode=k;enter('mp')});for(let i=0;i<NH;i++)press('ln'+i,()=>pickHorse(i));for(let k=0;k<6;k++)press('kd'+k,()=>pickKind(k));press('addtk',addTicket);press('gamebtn',openGames);press('cgx',()=>{$('chg').hidden=true;SFX.pop()});for(const k in MODES)press('cg_'+k,()=>wantGame(k));press('mback',()=>{MP.finding=false;enter('md')});press('reroll',()=>{MP.nick=NAMES[(NAMES.indexOf(MP.nick)+1)%NAMES.length];SFX.chip();lobby()});press('enterRoom',joinRoom);
+press('g0',()=>enter('bj'));press('g1',()=>enter('rl'));press('g2',()=>enter('sl'));press('qrOut',()=>{$('qrbox').hidden=true;SFX.pop()});press('bigRoom',makeRoom);press('home',()=>{if(G.s=='mq')enter('mp');else if(G.s=='mt'){leaveRoom();enter('mp')}else enter('title')});press('g3',()=>enter('md'));press('vault',()=>enter('bk'));press('inb',bankIn);press('bkb',bankOut);for(let i=0;i<4;i++){press('bi'+i,()=>bankPut(i));press('bo'+i,()=>bankGet(i))}press('mdb',()=>enter('title'));press('mdc',()=>enter('mp'));for(const k in MODES)press('md_'+k,()=>{MP.mode=k;enter('mp')});for(let i=0;i<NH;i++)press('ln'+i,()=>pickHorse(i));for(let k=0;k<6;k++)press('kd'+k,()=>pickKind(k));press('addtk',addTicket);press('gamebtn',openGames);press('cgx',()=>{$('chg').hidden=true;SFX.pop()});for(const k in MODES)press('cg_'+k,()=>wantGame(k));press('mback',()=>{MP.seek=MP.finding=false;enter('md')});press('reroll',()=>{MP.nick=NAMES[(NAMES.indexOf(MP.nick)+1)%NAMES.length];SFX.chip();lobby()});press('enterRoom',joinRoom);
 for(const b of document.querySelectorAll('#keys button'))b.addEventListener('click',()=>{wake();SFX.chip();const k=b.dataset.k;if(k=='x')MP.typed=MP.typed.slice(0,-1);else if(MP.typed.length<4)MP.typed+=k;lobby()});
-setInterval(mpSync,300);press('rule',help);press('ok',()=>{$('help').hidden=true;SFX.pop()});
+setInterval(mpSync,300);let lock=null;setInterval(async()=>{try{if(G.s=='mt'&&!document.hidden){if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}else if(lock&&!lock.released)lock.release()}catch{}},2000);press('rule',help);press('ok',()=>{$('help').hidden=true;SFX.pop()});
 press('fresh',()=>{refill()});
 [0,1,2,3,4,5,6,7].forEach(i=>press('c'+i,()=>{const big=i>3,nm=FN[i-4];SFX.chip();for(let k=1;k<i-3;k++)setTimeout(SFX.chip,k*70);
  if(G.s=='bj'){if(BJ.phase=='bet'){BJ.bet=big?amt(i):BJ.bet+CHV[i];BJ.you=[];BJ.him=[];msg(i==7?'올인! 가진 칩을 다 걸었어요':big?`가진 칩의 ${nm}을 걸었어요`:'카드 받기를 누르면 시작해요')}}
@@ -1075,7 +1083,7 @@ async function boot(){
 addEventListener('storage',e=>{if(e.key=='casino-chips'&&G.s!='mt'&&Number.isFinite(+e.newValue)&&!G.busy){bal=floor(+e.newValue);if(ready)sync()}if(e.key=='casino-debt'&&G.s!='mt'){loadDebt();if(ready)sync()}if(e.key=='casino-bank'){loadB();if(ready&&bankOn())bankUI()}if(e.key=='casino-qr'){try{QS={...QS,...JSON.parse(e.newValue)}}catch{}}});
 const scaled=(S,k)=>({f:S.f,w:S.w*k,h:S.h*k,ox:S.ox*k,oy:S.oy*k});
 /* 휴대폰이 예전 화면을 기억하고 있어도, 쉬는 화면에서는 새 버전으로 바꿔요. 놀고 있는 중에는 기다려요 */
-const VER='66920cf0';let verAt=0;
+const VER='59155ec9';let verAt=0;
 async function newer(){if(!ready||document.hidden||!/^https?:$/.test(location.protocol)||!['title','md','bk'].includes(G.s)||Date.now()-verAt<20000)return;verAt=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(typeof v=='string'&&/^[0-9a-f]{8}$/.test(v)&&v!=VER&&!location.search.includes(v)&&['title','md','bk'].includes(G.s)){saveB();location.replace(HERE()+'?v='+v+location.hash)}}catch{}}
 setInterval(newer,5000);addEventListener('visibilitychange',()=>{if(!document.hidden){verAt=0;setTimeout(newer,300)}});
 requestAnimationFrame(tick);boot();
