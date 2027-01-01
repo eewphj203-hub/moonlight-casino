@@ -423,7 +423,7 @@ function bankUI(){const can=max(0,bal-START),v=vault(),left=Math.ceil((MIN-B.ms)
  $('bnx').textContent=B.p?`${left}초 뒤에 +${(B.p*RATE/100).toLocaleString('ko-KR')}개`:'칩을 넣으면 이자가 붙어요';$('bbar').style.width=(B.p?B.ms/MIN*100:0)+'%';
  $('bmy').textContent=`내 칩 ${fmt(bal)}개`+(debt?` · 빚 ${fmt(debt)}개`:'');$('bin').textContent=`넣기 (${fmt(can)}개까지)`;$('bout').textContent=`찾기 (${fmt(v)}개까지)`;
  for(let i=0;i<4;i++){const a=BOPT[i](can),b=BOPT[i](v);$('bi'+i).disabled=a<1||a>can;$('bo'+i).disabled=b<1||b>v}}
-function bankPut(i){loadB();const can=max(0,bal-START),n=BOPT[i](can);if(n<1||n>can)return;if(!B.p){B.ms=0;B.t=Date.now()}bal-=n;B.p+=n;save();saveB();SFX.chip();bankSay(`${fmt(n)}개를 금고에 넣었어요`);bankUI()}
+function bankPut(i){loadB();const can=max(0,bal-START),n=BOPT[i](can);if(n<1||n>can)return;if(!B.p){B.ms=0;B.t=Date.now()}bal-=n;B.p+=n;save();saveB();SFX.chip();bankSay(`넣었어요! 이제 1분마다 ${(B.p*RATE/100).toLocaleString('ko-KR')}개씩 붙어요`);bankUI()}
 function bankGet(i){loadB();const v=vault(),n=BOPT[i](v);if(n<1||n>v)return;const a=min(n,floor(B.i/100));B.i-=a*100;B.p-=n-a;bal+=n;const paid=payDebt();save();saveB();SFX.coin();bankSay(paid?debt?`빚 ${fmt(paid)}개를 먼저 갚았어요`:`빚 ${fmt(paid)}개를 다 갚았어요!`:`${fmt(n)}개를 찾았어요`);bankUI()}
 function bankOpen(){loadB();bankSay(debt?'빚이 있으면 찾은 칩으로 빚부터 갚아요':'기본 칩 1,000개는 넣을 수 없어요');bankUI()}
 setInterval(bankTick,1000);
@@ -543,9 +543,9 @@ function makeNet(){const newId=()=>'p'+rand(4294967296).toString(36)+rand(429496
   /* 'ok' 만남, 'none' 그런 방 없음, 'fail' 연결 안 됨 */
   seek:async c=>{reset();hosting=false;relays(c);const b=boot(undefined,PRE+c),t0=Date.now();let since=0;const r=await until(()=>{if(folks(c).some(p=>p.presence.t.host))return'ok';if(up())since=since||Date.now();const heard=since&&Date.now()-since>4500;if(b.miss&&(heard||Date.now()-t0>8000))return'none';if(b.r=='fail'&&heard&&Date.now()-since>5000)return'none'},16000);if(r!='ok')shut();return r||'fail'}}}
 async function netInit(){MP.state='wait';lobby();if(!await loadPeer()&&!await relayOk()){MP.state='none';lobby();return}const c=MP.net=makeNet();c.onConnection(()=>{MP.state='ok';lobby()});c.onPeers(mpSync)}
-const HERE=()=>location.href.split('#')[0];
+const HERE=()=>location.origin+location.pathname;
 /* 친구가 찍거나 눌러서 바로 들어오는 주소: 이 주소 뒤에 #r-1234 */
-function fromLink(){const m=/^#r-(\d{4})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',HERE());enter('mp');MP.typed=m[1];lobby();const go=()=>MP.state=='ok'?joinRoom():MP.state=='wait'&&setTimeout(go,200);go()}
+function fromLink(){const m=/^#r-(\d{4})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.href.split('#')[0]);enter('mp');MP.typed=m[1];lobby();const go=()=>MP.state=='ok'?joinRoom():MP.state=='wait'&&setTimeout(go,200);go()}
 function invite(){try{qrDraw($('qrc'),HERE()+'#r-'+MP.code);$('qrc').style.display=''}catch{$('qrc').style.display='none'}$('qh').textContent='방 코드 '+MP.code;$('qt').textContent=inv(1);$('qrbox').hidden=false}
 setTimeout(()=>{if(MP.state=='wait'){MP.slow=true;lobby()}},12000);
 
@@ -1049,6 +1049,10 @@ async function boot(){
 /* 카메라가 새 창을 열어도 칩이 서로 어긋나지 않게 맞춰요 */
 addEventListener('storage',e=>{if(e.key=='casino-chips'&&G.s!='mt'&&Number.isFinite(+e.newValue)&&!G.busy){bal=floor(+e.newValue);if(ready)sync()}if(e.key=='casino-debt'&&G.s!='mt'){loadDebt();if(ready)sync()}if(e.key=='casino-bank'){loadB();if(ready&&G.s=='bk')bankUI()}if(e.key=='casino-qr'){try{QS={...QS,...JSON.parse(e.newValue)}}catch{}}});
 const scaled=(S,k)=>({f:S.f,w:S.w*k,h:S.h*k,ox:S.ox*k,oy:S.oy*k});
+/* 휴대폰이 예전 화면을 기억하고 있어도, 쉬는 화면에서는 새 버전으로 바꿔요. 놀고 있는 중에는 기다려요 */
+const VER='bb55fd4a';let verAt=0;
+async function newer(){if(!ready||document.hidden||!/^https?:$/.test(location.protocol)||!['title','md','bk'].includes(G.s)||Date.now()-verAt<20000)return;verAt=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;if(typeof v=='string'&&/^[0-9a-f]{8}$/.test(v)&&v!=VER&&!location.search.includes(v)&&['title','md','bk'].includes(G.s)){saveB();location.replace(HERE()+'?v='+v+location.hash)}}catch{}}
+setInterval(newer,5000);addEventListener('visibilitychange',()=>{if(!document.hidden){verAt=0;setTimeout(newer,300)}});
 requestAnimationFrame(tick);boot();
 </script>
 </body>
